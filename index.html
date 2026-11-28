@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>T &amp; D House · 우리 둘만의 공간</title>
+<title>T ♥ D House · 우리 둘만의 공간</title>
 <meta name="description" content="태훈과 대경, 우리 둘만의 작은 집. 사랑해를 보내고 쪽지를 남기고 기념일을 세어요." />
-<meta name="theme-color" content="#F3F5F8" />
+<meta name="theme-color" content="#FAF7F5" />
 <meta name="color-scheme" content="light" />
 
 <link rel="manifest" href="manifest.json" />
@@ -14,10 +14,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="T&amp;D House" />
+<meta name="apple-mobile-web-app-title" content="T♥D House" />
 
 <meta property="og:type" content="website" />
-<meta property="og:title" content="T &amp; D House" />
+<meta property="og:title" content="T ♥ D House" />
 <meta property="og:description" content="우리 둘만의 작은 집 · 사랑해를 보내보세요 💗" />
 <meta property="og:image" content="assets/couple-room.jpg" />
 
@@ -29,37 +29,37 @@
 <div class="app">
 
   <header class="topbar">
-    <div class="brand">
-      <img class="logo" src="assets/icon-192.png" alt="T&amp;D" width="56" height="56" />
-      <div class="brand-copy">
-        <h1>T &amp; D House</h1>
-        <p>우리 둘만의 공간 · <span data-dday>D+521</span></p>
-      </div>
+    <div class="avatars" aria-hidden="true">
+      <span class="ava ava-me" id="avaMe">태</span>
+      <span class="ava-heart">♥</span>
+      <span class="ava ava-you" id="avaYou">대</span>
+    </div>
+    <div class="brand-copy">
+      <h1 id="coupleTitle">태훈 <span class="heart">♥</span> 대경</h1>
+      <p><span id="loveDays">521일째</span> 사랑 중</p>
     </div>
     <div class="mode-badge" id="modeBadge" data-mode="test"><i></i><span id="modeText">TEST</span></div>
   </header>
-
-  <nav class="tabs" id="tabs" role="tablist" aria-label="메뉴">
-    <button class="tab is-active" data-tab="home" role="tab">우리집</button>
-    <button class="tab" data-tab="notes" role="tab">쪽지</button>
-    <button class="tab" data-tab="anniv" role="tab">기념일</button>
-    <button class="tab" data-tab="settings" role="tab">설정</button>
-  </nav>
 
   <main>
     <!-- 우리집 -->
     <section class="panel is-active" id="panel-home" role="tabpanel">
 
-      <article class="card hero">
-        <span class="chip">Couple Space</span>
-        <h2 id="heroTitle">대경님에게<br />오늘의 마음을 보내보세요</h2>
-        <p id="heroSub">버튼 한 번이면 대경님 폰에 사랑해가 도착해요.</p>
-      </article>
+      <div class="hero">
+        <p class="greeting" id="greeting">오늘도 대경님 생각 중 🐰</p>
+        <h2 class="hero-title" id="heroTitle">대경님에게<br />사랑을 보내볼까요?</h2>
+        <p class="hero-sub" id="heroSub">대경님이 앱을 열어 두면 팝업이, 꺼져 있으면 알림이 도착해요.</p>
+      </div>
 
-      <div class="controls">
-        <button class="btn-primary" id="sendLoveBtn"><span class="ico">💗</span> 사랑해 보내기</button>
-        <span class="pill" data-dday>D+521</span>
-        <span class="pill" id="todayPill">오늘 0번</span>
+      <button class="btn-love" id="sendLoveBtn">
+        <span class="btn-heart">💗</span>
+        <span class="btn-label">사랑해 보내기</span>
+        <span class="btn-shine" aria-hidden="true"></span>
+      </button>
+
+      <div class="mini-row">
+        <span class="mini-pill" id="ddayPill">D+521</span>
+        <span class="mini-pill" id="todayPill">오늘 0번</span>
       </div>
 
       <p class="mode-note" id="modeNote">지금은 <b>테스트 모드</b>예요. 기록이 이 폰에만 남고, 설정에서 Supabase를 연결하면 대경님 폰과 실시간으로 이어져요. <button class="link" data-goto="settings">연결하기</button></p>
@@ -70,48 +70,64 @@
             <source srcset="assets/couple-room.webp" type="image/webp" />
             <img src="assets/couple-room.jpg" alt="우리 둘만의 방" id="roomImg" />
           </picture>
-          <button class="pin pin-hot" data-pin="love" style="left:64%;top:66%"><i></i>사랑해 버튼</button>
-          <button class="pin" data-pin="notes" style="left:17%;top:45%"><i></i>쪽지함</button>
-          <button class="pin" data-pin="anniv" style="left:66%;top:14%"><i></i><span data-dday>D+521</span></button>
-          <button class="pin" data-pin="lounge" style="left:74%;top:47%"><i></i>라운지</button>
-          <span class="tap-hint">탭해서 열기</span>
+          <button class="pin pin-glass" data-pin="notes" style="left:17%;top:45%">쪽지함</button>
+          <button class="pin pin-glass" data-pin="anniv" style="left:66%;top:14%"><span data-dday>D+521</span></button>
+          <button class="pin pin-glass" data-pin="lounge" style="left:74%;top:47%">라운지</button>
         </div>
       </article>
 
-      <article class="card summary">
-        <div class="summary-head">
-          <div>
-            <h3>오늘의 사랑해</h3>
-            <p>0시부터 지금까지 주고받은 마음</p>
-          </div>
-          <span class="heart-mini">💗</span>
+      <article class="card hearts-card">
+        <div class="card-head">
+          <h3>오늘 주고받은 마음</h3>
+          <span class="card-note" id="lastLove">아직 없어요</span>
         </div>
-        <div class="stat-row">
-          <div class="stat"><strong id="statTotal">0</strong><span>총</span></div>
-          <div class="stat"><strong id="statMine">0</strong><span>내가 보낸</span></div>
-          <div class="stat"><strong id="statTheirs">0</strong><span>내가 받은</span></div>
+        <div class="stat-line">
+          <span class="who"><b id="fromMe">태훈</b><span class="arrow">→</span><b id="toYou">대경</b></span>
+          <span class="num"><strong id="statMine">0</strong>번</span>
         </div>
-        <div class="rows">
-          <div class="row"><span>마지막 사랑해</span><strong id="lastLove">아직 없어요</strong></div>
-          <div class="row"><span>다음 기념일</span><strong id="nextAnniv">600일 · 계산 중</strong></div>
+        <div class="stat-line">
+          <span class="who"><b id="fromYou">대경</b><span class="arrow">→</span><b id="toMe">태훈</b></span>
+          <span class="num"><strong id="statTheirs">0</strong>번</span>
         </div>
+      </article>
+
+      <article class="card next-card">
+        <div class="card-head">
+          <h3>다음 기념일</h3>
+          <span class="dday-chip" id="nextAnniv">600일 · D-79</span>
+        </div>
+        <p class="next-title" id="nextAnnivTitle">600일 기념일</p>
+        <p class="next-date" id="nextAnnivDate">2027년 2월 16일 (화)</p>
+        <div class="progress"><span id="annivBar"></span></div>
+        <div class="progress-cap">
+          <span id="progressFrom">521일째</span>
+          <span id="progressTo">600일까지</span>
+        </div>
+      </article>
+
+      <article class="card note-preview">
+        <div class="card-head">
+          <h3>최근 쪽지</h3>
+          <button class="link" data-goto="notes">쪽지함 열기</button>
+        </div>
+        <div id="notePreview" class="preview-empty">아직 쪽지가 없어요. 첫 마음을 남겨보세요 💌</div>
       </article>
     </section>
 
     <!-- 쪽지 -->
     <section class="panel" id="panel-notes" role="tabpanel">
       <article class="card">
-        <div class="section-head">
+        <div class="card-head">
           <h3>쪽지함</h3>
-          <span class="chip" id="noteCount">0장</span>
+          <span class="card-note" id="noteCount">0장</span>
         </div>
-        <p class="muted">짧은 한마디도 오래 남아요.</p>
+        <p class="section-sub">짧은 한마디도 오래 남아요.</p>
         <div class="note-list" id="noteList"></div>
       </article>
 
       <article class="card">
         <h3>쪽지 남기기</h3>
-        <p class="muted small" id="noteTo">대경님에게</p>
+        <p class="section-sub" id="noteTo">대경님에게</p>
         <textarea id="noteInput" rows="3" maxlength="300" placeholder="지금 하고 싶은 말을 적어보세요"></textarea>
         <div class="compose-foot">
           <span class="hint" id="noteHint">0 / 300</span>
@@ -123,7 +139,7 @@
     <!-- 기념일 -->
     <section class="panel" id="panel-anniv" role="tabpanel">
       <article class="card dday-card">
-        <span class="chip">우리 함께한 시간</span>
+        <span class="dday-chip light">우리 함께한 시간</span>
         <div class="dday-big" data-dday>D+521</div>
         <p><span id="startLabel">2025년 6월 27일</span>부터 <b id="annivDays">521</b>일째</p>
       </article>
@@ -132,10 +148,9 @@
 
     <!-- 설정 -->
     <section class="panel" id="panel-settings" role="tabpanel">
-
       <article class="card">
         <h3>나는 누구인가요</h3>
-        <p class="muted small">이 폰의 주인을 고르면 사랑해·쪽지가 누구 앞으로 가는지 정해져요.</p>
+        <p class="section-sub">이 폰의 주인을 고르면 사랑해·쪽지가 누구 앞으로 가는지 정해져요.</p>
         <div class="seg" id="whoSeg">
           <button data-who="태훈">태훈</button>
           <button data-who="대경">대경</button>
@@ -144,13 +159,13 @@
 
       <article class="card">
         <h3>우리가 시작한 날</h3>
-        <p class="muted small">D+ 숫자와 기념일이 이 날짜부터 계산돼요.</p>
+        <p class="section-sub">D+ 숫자와 기념일이 이 날짜부터 계산돼요.</p>
         <label>처음 만난 날<input type="date" id="startDateInput" /></label>
       </article>
 
       <article class="card">
         <h3>알림</h3>
-        <p class="muted small">상대가 사랑해를 보내면 폰에 팝업으로 알려줘요.</p>
+        <p class="section-sub">상대가 사랑해를 보내면 폰에 팝업으로 알려줘요.</p>
         <button class="btn-soft" id="enablePushBtn">알림 권한 켜기</button>
         <p class="hint" id="pushState">알림 상태 확인 중…</p>
         <button class="btn-soft" id="previewBtn">테스트 팝업 미리보기</button>
@@ -158,7 +173,7 @@
 
       <article class="card">
         <h3>Supabase 연결 <span class="mode-mini" id="supaMode">TEST</span></h3>
-        <p class="muted small">우리 둘 폰을 이어 주는 실시간 서버예요. 비워 두면 이 폰에서만 도는 테스트 모드로 동작해요.</p>
+        <p class="section-sub">우리 둘 폰을 이어 주는 실시간 서버예요. 비워 두면 이 폰에서만 도는 테스트 모드로 동작해요.</p>
         <label>Project URL<input type="url" id="supaUrl" placeholder="https://xxxx.supabase.co" autocomplete="off" autocapitalize="off" spellcheck="false" /></label>
         <label>Anon public key<input type="text" id="supaKey" placeholder="eyJhbGciOiJIUzI1NiIs…" autocomplete="off" autocapitalize="off" spellcheck="false" /></label>
         <label>VAPID public key (푸시)<input type="text" id="vapidKey" placeholder="BEl…" autocomplete="off" autocapitalize="off" spellcheck="false" /></label>
@@ -168,7 +183,7 @@
 
       <article class="card">
         <h3>앱 설치</h3>
-        <p class="muted small install-help">
+        <p class="install-help">
           아이폰 · 사파리에서 열고 <b>공유 → 홈 화면에 추가</b><br />
           안드로이드 · 크롬에서 열고 <b>메뉴 → 앱 설치</b>
         </p>
@@ -177,14 +192,34 @@
 
       <article class="card">
         <h3>이 폰의 기록</h3>
-        <p class="muted small">테스트 모드에서 남긴 사랑해·쪽지를 지워요. 서버 기록은 지워지지 않아요.</p>
+        <p class="section-sub">테스트 모드에서 남긴 사랑해·쪽지를 지워요. 서버 기록은 지워지지 않아요.</p>
         <button class="btn-danger" id="resetBtn">로컬 기록 초기화</button>
       </article>
 
-      <p class="foot">T &amp; D House · for 태훈 &amp; 대경</p>
+      <p class="foot">T ♥ D House · for 태훈 &amp; 대경</p>
     </section>
   </main>
 </div>
+
+<!-- 하단 탭 -->
+<nav class="bottom-nav" id="tabs" role="tablist" aria-label="메뉴">
+  <button class="tab is-active" data-tab="home" role="tab">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.6v-6H9.6v6H5a1 1 0 0 1-1-1z"/></svg>
+    <span>우리집</span>
+  </button>
+  <button class="tab" data-tab="notes" role="tab">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3.2"/><path d="m5.2 8.3 6.8 5 6.8-5"/></svg>
+    <span>쪽지</span>
+  </button>
+  <button class="tab" data-tab="anniv" role="tab">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M8 3.2v3.4M16 3.2v3.4M3.8 10h16.4"/><path d="M12 17.6s-2.6-1.7-2.6-3.3a1.5 1.5 0 0 1 2.6-1 1.5 1.5 0 0 1 2.6 1c0 1.6-2.6 3.3-2.6 3.3Z"/></svg>
+    <span>기념일</span>
+  </button>
+  <button class="tab" data-tab="settings" role="tab">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="8.6" cy="17" r="2.2"/></svg>
+    <span>설정</span>
+  </button>
+</nav>
 
 <!-- 사랑해 팝업 -->
 <div class="overlay" id="loveModal" aria-hidden="true">
@@ -205,7 +240,7 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="loungeTitle">
     <div class="sheet-handle"></div>
     <h3 id="loungeTitle">우리 라운지</h3>
-    <p class="muted small" id="loungeLine">오늘은 아직 마음이 오가지 않았어요.</p>
+    <p class="section-sub" id="loungeLine">오늘은 아직 마음이 오가지 않았어요.</p>
     <div class="lounge-grid">
       <button class="lounge-item" data-lounge="love"><span>💗</span>사랑해 보내기</button>
       <button class="lounge-item" data-lounge="notes"><span>✉️</span>쪽지 남기기</button>

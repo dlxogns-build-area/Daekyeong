@@ -3,7 +3,7 @@
  * - Web Push 수신 → "💗 ○○님이 사랑해를 보냈어요!" 알림
  * - 알림 클릭 → 앱 열기/포커스
  */
-const VERSION = 'td-house-v1';
+const VERSION = 'td-house-v2';
 const CORE = [
   './',
   './index.html',

@@ -59,6 +59,10 @@
     var start = startOfDay(parseDay(dateStr));
     return Math.floor((startOfDay(new Date()) - start) / DAY) + 1;
   }
+  function dayIndexOf(date) {
+    var start = startOfDay(parseDay(settings.startDate));
+    return Math.floor((startOfDay(date) - start) / DAY) + 1;
+  }
   function diffDays(target) {
     return Math.round((startOfDay(target) - startOfDay(new Date())) / DAY);
   }
@@ -250,6 +254,8 @@
   function renderHeader() {
     var n = dayNumber(settings.startDate);
     $$('[data-dday]').forEach(function (el) { el.textContent = 'D+' + n; });
+    var days = $('#loveDays');
+    if (days) days.textContent = n + '일째';
   }
 
   function todayPings() {
@@ -285,27 +291,38 @@
     var list = todayPings();
     var mine = list.filter(function (p) { return p.sender === me; }).length;
     var theirs = list.filter(function (p) { return p.sender !== me && p.receiver === me; }).length;
-    var total = list.length;
 
-    $('#heroTitle').innerHTML = settings.me
-      ? partner + '님에게<br />오늘의 마음을 보내보세요'
-      : '오늘의 마음을<br />보내보세요';
-    $('#heroSub').textContent = settings.me
-      ? partner + '님이 앱을 열어 두면 팝업이, 꺼져 있으면 알림이 도착해요.'
-      : '설정에서 이 폰의 주인을 고르면 상대에게 마음이 가요.';
+    $('#greeting').textContent = '오늘도 ' + partner + '님 생각 중 🐰';
+    $('#heroTitle').innerHTML = partner + '님에게<br />사랑을 보내볼까요?';
+    $('#heroSub').textContent = partner + '님이 앱을 열어 두면 팝업이, 꺼져 있으면 알림이 도착해요.';
+    $('#ddayPill').textContent = 'D+' + dayNumber(settings.startDate);
+    $('#todayPill').textContent = '오늘 ' + list.length + '번';
 
-    $('#statTotal').textContent = total;
+    $('#fromMe').textContent = settings.me || '나';
+    $('#toYou').textContent = partner;
+    $('#fromYou').textContent = partner;
+    $('#toMe').textContent = settings.me || '나';
     $('#statMine').textContent = mine;
     $('#statTheirs').textContent = theirs;
-    $('#todayPill').textContent = '오늘 ' + total + '번';
 
     var last = list.length ? list[list.length - 1] : null;
-    $('#lastLove').textContent = last ? relTime(last.at) : '아직 없어요';
+    $('#lastLove').textContent = last ? '마지막 ' + relTime(last.at) : '아직 없어요';
 
     var next = anniversaries().filter(function (a) { return a.type === 'milestone'; })[0];
-    $('#nextAnniv').textContent = next ? (next.title + ' · ' + dLabel(next.date)) : '—';
+    if (next) {
+      var cur = dayNumber(settings.startDate);
+      var target = dayIndexOf(next.date);
+      var pct = Math.max(3, Math.min(100, Math.round((cur / target) * 100)));
+      $('#nextAnniv').textContent = next.title.replace(' 기념일', '') + ' · ' + dLabel(next.date);
+      $('#nextAnnivTitle').textContent = next.title;
+      $('#nextAnnivDate').textContent = fullDate(next.date);
+      $('#annivBar').style.width = pct + '%';
+      $('#progressFrom').textContent = 'D+' + cur;
+      $('#progressTo').textContent = 'D+' + target + '까지';
+    }
 
     $('#noteTo').textContent = partner + '님에게';
+    renderPreview();
 
     var note = $('#modeNote');
     if (note && state.mode !== 'live') {
@@ -318,6 +335,7 @@
     var wrap = $('#noteList');
     var notes = state.notes.slice().sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
     $('#noteCount').textContent = notes.length + '장';
+    renderPreview(notes);
     if (!notes.length) {
       wrap.innerHTML = '<div class="note-empty">아직 쪽지가 없어요.<br />첫 쪽지를 남겨보세요 💌</div>';
       return;
@@ -335,6 +353,24 @@
         '<div class="note-text">' + esc(n.content) + '</div>' +
         '</div>';
     }).join('');
+  }
+
+  function renderPreview(list) {
+    var el = $('#notePreview');
+    if (!el) return;
+    var notes = (list || state.notes).slice().sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+    if (!notes.length) {
+      el.className = 'preview-empty';
+      el.textContent = '아직 쪽지가 없어요. 첫 마음을 남겨보세요 💌';
+      return;
+    }
+    var n = notes[0];
+    el.className = 'preview-note';
+    el.innerHTML = '<span class="avatar">' + esc((n.sender || '?').slice(0, 1)) + '</span>' +
+      '<span class="preview-copy">' +
+      '<span class="preview-who">' + esc(n.sender || '쪽지') + ' · ' + esc(relTime(n.at)) + '</span>' +
+      '<span class="preview-text">' + esc(n.content) + '</span>' +
+      '</span>';
   }
 
   function renderAnniv() {

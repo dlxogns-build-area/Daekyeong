@@ -783,7 +783,7 @@
     setMode('test');
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=5').catch(function (e) { console.warn('SW 등록 실패', e); });
+      navigator.serviceWorker.register('sw.js?v=6').catch(function (e) { console.warn('SW 등록 실패', e); });
     }
 
     if (!settings.me) openWho();

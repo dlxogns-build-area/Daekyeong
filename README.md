@@ -27,7 +27,16 @@
 
 ---
 
-## 2. 지금 바로 체험 (TEST 모드)
+## 2. 이런 걸 할 수 있어요
+
+- 💗 **사랑해 보내기** — 상대가 앱을 켜 두면 하트 파티클 팝업, 꺼져 있으면 시스템 푸시 알림
+- 🐰 **지금 뭐해?** — `🚗 가는 중 · 💼 일하는 중 · 🎮 게임 중 · 🥤 쉬는 중 · 💤 자는 중 · 🏠 집에 있음` 중에 골라 서로의 상태 배지로 표시
+- 💪 **스위치온 응원 스탬프** — `오늘도 참았다 / 쉐이크 화이팅 / 보고싶다` 원터치 응원, 감성 팝업 + 오늘 마음 기록에 함께 카운트
+- 🎲 **데이트 뽑기 룰렛** — PC방 풀코스 · 차 안 영화 데이트 · 청라 편백찜 · 포케·샐러드 · 노래타운 · 드라이브 야경 기본 코스, 직접 추가·삭제, 돌리면 오늘의 추천 팝업
+- 🧸 **마일리지 방 꾸미기** — 누적 마음(사랑해+응원) 1·5·15·30번에 `커플 머그 · 무드 캔들 · 겨울 트리 · 미니 토끼 인형`이 하나씩 해금, 방 일러스트 위에 켜고 끄는 소품 배지
+- ✉️ **쪽지함** · 🎂 **기념일(D-day·진행바)** · ⚙️ **설정** (이름·시작일·알림·Supabase)
+
+## 3. 지금 바로 체험 (TEST 모드)
 
 Supabase 키를 넣기 전에는 이 폰에서만 도는 **TEST 모드**로 동작합니다.
 
@@ -40,7 +49,7 @@ TEST 모드의 기록은 이 폰(localStorage)에만 저장되고, 설정에서 
 
 ---
 
-## 3. LIVE 모드 켜기 (두 폰을 실제로 잇기)
+## 4. LIVE 모드 켜기 (두 폰을 실제로 잇기)
 
 두 폰이 실시간으로 이어지고, 앱이 꺼져 있어도 알림이 오게 하려면 Supabase를 한 번만 세팅하면 됩니다.
 무료 플랜으로 충분합니다.
@@ -53,7 +62,8 @@ TEST 모드의 기록은 이 폰(localStorage)에만 저장되고, 설정에서 
 1. 좌측 **SQL Editor** → **New query**
 2. 이 저장소의 [`supabase/schema.sql`](supabase/schema.sql) 내용을 통째로 붙여넣고 **Run**
 
-`love_pings`, `push_subscriptions`, `couple_notes` 세 테이블과 Realtime 활성화까지 한 번에 됩니다.
+`love_pings`(사랑해·응원 기록, `kind` 컬럼 포함), `push_subscriptions`, `couple_status`(지금 뭐해), `couple_notes` 네 테이블과 Realtime 활성화까지 한 번에 됩니다.
+이미 예전 버전으로 만들어 두었다면 같은 파일을 다시 실행하세요. `kind` 컬럼과 `couple_status` 테이블만 추가되고 기존 기록은 그대로 남습니다.
 
 ### ③ VAPID 키(푸시 서명 키) 만들기
 터미널에서:
@@ -98,12 +108,12 @@ supabase functions deploy send-push
 
 ---
 
-## 4. 파일 구조
+## 5. 파일 구조
 
 ```
 index.html                     앱 화면 (우리집 · 쪽지 · 기념일 · 설정)
 styles.css                     크림·로즈 커플 무드 (하단 탭 · 글래스 핀 · 하트 CTA)
-app.js                         화면 로직 · TEST/LIVE 전환 · Realtime · 팝업 · 푸시 구독
+app.js                         화면 로직 · TEST/LIVE 전환 · Realtime · 팝업 · 상태/응원/룰렛/마일리지 · 푸시 구독
 config.js                      기본값 (Supabase URL/키, 시작일, 생일) — 비워 두면 TEST 모드
 manifest.json                  PWA 설정 (standalone, 테마 #F3F5F8)
 sw.js                          Service Worker (오프라인 캐시 + push 알림)
@@ -118,7 +128,7 @@ tools/make_icons.py            아이콘 생성 스크립트 (다시 만들 때)
 
 ---
 
-## 5. 수정하고 다시 배포하기
+## 6. 수정하고 다시 배포하기
 
 ```bash
 git clone https://github.com/dlxogns-build-area/Daekyeong.git
@@ -131,7 +141,7 @@ GitHub Pages가 `main` 브랜치 루트를 서빙하므로 1~2분 뒤 자동 반
 
 ---
 
-## 6. 주의사항
+## 7. 주의사항
 
 - 이 저장소는 **공개**입니다. `service_role` 키나 VAPID **Private** 키는 절대 넣지 마세요. Edge Function 비밀값(Supabase secrets)으로만 보관합니다.
 - `anon` 키는 앱에 들어가는 공개 키이지만, 이 앱은 RLS 정책상 **읽기/추가**가 열려 있어 URL과 anon 키를 아는 사람은 쪽지를 볼 수 있습니다. 둘만의 링크로만 공유하세요.

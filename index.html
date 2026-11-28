@@ -23,7 +23,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="styles.css?v=7" />
+<link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
 <div class="app">
@@ -45,6 +45,15 @@
     <!-- 우리집 -->
     <section class="panel is-active" id="panel-home" role="tabpanel">
 
+      <div class="status-row">
+        <button class="status-pill theirs" id="statusTheirs" tabindex="-1">
+          <span class="sp-emoji">🐰</span><span class="sp-text">대경님 · 아직 몰라요</span>
+        </button>
+        <button class="status-pill mine" id="statusMine">
+          <span class="sp-emoji">🐰</span><span class="sp-text">나 · 상태 고르기</span><span class="sp-caret">▾</span>
+        </button>
+      </div>
+
       <div class="hero">
         <p class="greeting" id="greeting">오늘도 대경님 생각 중 🐰</p>
         <h2 class="hero-title" id="heroTitle">대경님에게<br />사랑을 보내볼까요?</h2>
@@ -56,6 +65,12 @@
         <span class="btn-label">사랑해 보내기</span>
         <span class="btn-shine" aria-hidden="true"></span>
       </button>
+
+      <div class="cheer-row" id="cheerRow">
+        <button class="cheer" data-cheer="endure"><span>💪</span>오늘도 참았다</button>
+        <button class="cheer" data-cheer="shake"><span>🥤</span>쉐이크 화이팅</button>
+        <button class="cheer" data-cheer="miss"><span>🫂</span>보고싶다</button>
+      </div>
 
       <div class="mini-row">
         <span class="mini-pill" id="ddayPill">D+521</span>
@@ -70,6 +85,10 @@
             <source srcset="assets/couple-room.webp" type="image/webp" />
             <img src="assets/couple-room.jpg" alt="우리 둘만의 방" id="roomImg" />
           </picture>
+          <button class="decor" data-decor="1" style="left:8%;top:10%" aria-label="커플 머그">☕</button>
+          <button class="decor" data-decor="5" style="left:90%;top:13%" aria-label="무드 캔들">🕯️</button>
+          <button class="decor" data-decor="15" style="left:9%;top:86%" aria-label="겨울 트리">🎄</button>
+          <button class="decor" data-decor="30" style="left:90%;top:84%" aria-label="미니 토끼 인형">🧸</button>
           <button class="pin pin-glass" data-pin="notes" style="left:17%;top:45%">쪽지함</button>
           <button class="pin pin-glass" data-pin="anniv" style="left:66%;top:14%"><span data-dday>D+521</span></button>
           <button class="pin pin-glass" data-pin="lounge" style="left:74%;top:47%">라운지</button>
@@ -89,6 +108,7 @@
           <span class="who"><b id="fromYou">대경</b><span class="arrow">→</span><b id="toMe">태훈</b></span>
           <span class="num"><strong id="statTheirs">0</strong>번</span>
         </div>
+        <p class="cheer-line is-hidden" id="cheerLine">💪 오늘 응원 스탬프 0개</p>
       </article>
 
       <article class="card next-card">
@@ -111,6 +131,16 @@
           <button class="link" data-goto="notes">쪽지함 열기</button>
         </div>
         <div id="notePreview" class="preview-empty">아직 쪽지가 없어요. 첫 마음을 남겨보세요 💌</div>
+      </article>
+
+      <article class="card mileage-card">
+        <div class="card-head">
+          <h3>우리 방 꾸미기</h3>
+          <span class="card-note" id="mileCount">0번째 마음</span>
+        </div>
+        <p class="section-sub" id="mileNext">첫 소품까지 1번 남았어요</p>
+        <div class="progress"><span id="mileBar"></span></div>
+        <div class="decor-grid" id="decorGrid"></div>
       </article>
     </section>
 
@@ -143,6 +173,26 @@
         <div class="dday-big" data-dday>D+521</div>
         <p><span id="startLabel">2025년 6월 27일</span>부터 <b id="annivDays">521</b>일째</p>
       </article>
+
+      <article class="card roulette-card">
+        <div class="card-head">
+          <h3>데이트 뽑기</h3>
+          <span class="card-note" id="rouletteCount">6개</span>
+        </div>
+        <p class="section-sub">오늘 뭐 할지 고민될 땐 돌려보세요.</p>
+        <div class="reel" id="reel">
+          <span class="reel-item prev" id="reelPrev">PC방 풀코스</span>
+          <span class="reel-item now" id="reelNow">차 안 영화 데이트</span>
+          <span class="reel-item next" id="reelNext">청라 편백찜</span>
+        </div>
+        <button class="btn-primary wide" id="spinBtn">돌리기</button>
+        <div class="roulette-list" id="rouletteList"></div>
+        <div class="add-row">
+          <input id="rouletteInput" type="text" maxlength="24" placeholder="데이트 코스 직접 추가" autocomplete="off" />
+          <button class="btn-soft sm" id="rouletteAdd">추가</button>
+        </div>
+      </article>
+
       <div id="annivList"></div>
     </section>
 
@@ -235,6 +285,45 @@
   </div>
 </div>
 
+<!-- 응원 스탬프 팝업 -->
+<div class="overlay" id="cheerModal" aria-hidden="true">
+  <div class="hearts" id="cheerHearts"></div>
+  <div class="popup" role="dialog" aria-modal="true" aria-labelledby="cheerTitle">
+    <div class="popup-heart" id="cheerEmoji">💪</div>
+    <h4 id="cheerTitle">오늘도 참았다</h4>
+    <p id="cheerBody">응원을 보냈어요.</p>
+    <div class="actions">
+      <button class="btn-soft" data-close="cheerModal">닫기</button>
+      <button class="btn-primary" id="cheerMoreBtn">사랑해도 보내기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 데이트 뽑기 결과 -->
+<div class="overlay" id="spinModal" aria-hidden="true">
+  <div class="hearts" id="spinHearts"></div>
+  <div class="popup" role="dialog" aria-modal="true" aria-labelledby="spinTitle">
+    <div class="popup-heart soft">🎉</div>
+    <h4 id="spinTitle">오늘의 데이트는</h4>
+    <p class="spin-result" id="spinResult">청라 편백찜</p>
+    <div class="actions">
+      <button class="btn-soft" data-close="spinModal">닫기</button>
+      <button class="btn-primary" id="spinAgainBtn">한 번 더</button>
+    </div>
+  </div>
+</div>
+
+<!-- 상태 고르기 -->
+<div class="overlay sheet-overlay" id="statusModal" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="statusTitle">
+    <div class="sheet-handle"></div>
+    <h3 id="statusTitle">지금 뭐해?</h3>
+    <p class="section-sub">고르면 대경님 화면에 바로 보여요.</p>
+    <div class="status-grid" id="statusGrid"></div>
+    <button class="btn-soft wide" data-close="statusModal">닫기</button>
+  </div>
+</div>
+
 <!-- 라운지 시트 -->
 <div class="overlay sheet-overlay" id="loungeModal" aria-hidden="true">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="loungeTitle">
@@ -266,7 +355,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

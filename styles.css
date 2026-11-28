@@ -410,6 +410,105 @@ textarea{resize:none;line-height:1.55}
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+
+/* ---------- 우리집: 상태 · 응원 · 소품 ---------- */
+.status-row{display:flex;gap:7px;margin-bottom:16px}
+.status-pill{
+  flex:1;min-width:0;display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.78);border:1px solid rgba(242,233,228,.95);
+  border-radius:999px;padding:8px 12px;font-family:inherit;
+  font-size:11.5px;font-weight:800;color:var(--ink-soft);
+  box-shadow:0 3px 10px rgba(150,110,95,.06);cursor:default;
+}
+.status-pill .sp-emoji{font-size:14px;line-height:1}
+.status-pill .sp-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status-pill .sp-caret{font-size:9px;opacity:.5;margin-left:auto}
+.status-pill.mine{background:#FFF1F5;border-color:#FFDDE6;color:var(--rose-deep);cursor:pointer}
+.status-pill.mine:active{transform:scale(.98)}
+.status-pill.theirs.has-status{background:rgba(255,255,255,.92)}
+
+.cheer-row{display:flex;gap:6px;margin-top:10px}
+.cheer{
+  flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;
+  background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:9px 3px;font-family:inherit;font-size:11px;font-weight:800;color:var(--ink-soft);
+  box-shadow:0 2px 8px rgba(150,110,95,.05);cursor:pointer;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cheer span{font-size:13px}
+.cheer:active{transform:scale(.97);background:#FFF6F8;border-color:#FFDDE6}
+
+.cheer-line{
+  display:inline-block;margin-top:11px;padding:7px 11px;border-radius:11px;
+  background:#FFF3F6;color:var(--rose-deep);font-size:11.5px;font-weight:800;
+}
+.cheer-line.is-hidden{display:none}
+
+.decor{
+  position:absolute;z-index:2;width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;font-size:14px;padding:0;border:1px solid rgba(255,255,255,.85);
+  background:rgba(255,251,248,.92);box-shadow:0 4px 12px rgba(110,70,55,.2);
+  cursor:pointer;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;
+  transition:opacity .25s ease,transform .25s ease;
+}
+.decor.is-on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.decor:active{transform:translate(-50%,-50%) scale(.9)}
+
+.mileage-card .progress{margin-top:12px}
+.decor-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.decor-item{
+  display:flex;flex-direction:column;gap:2px;align-items:flex-start;
+  background:var(--cream-2);border:1px solid transparent;border-radius:16px;
+  padding:12px 13px;font-family:inherit;text-align:left;cursor:pointer;
+}
+.decor-item.on{background:#FFF4F7;border-color:#FFE1E9}
+.decor-item.locked{opacity:.5}
+.di-emoji{font-size:18px;line-height:1.2}
+.di-name{font-size:12.5px;font-weight:800;color:var(--ink)}
+.di-state{font-size:10.5px;font-weight:700;color:var(--muted-2)}
+.decor-item.on .di-state{color:var(--rose-deep)}
+
+/* ---------- 데이트 뽑기 ---------- */
+.reel{
+  position:relative;margin-top:14px;background:var(--cream-2);border-radius:18px;
+  padding:8px;overflow:hidden;display:flex;flex-direction:column;gap:2px;
+}
+.reel-item{
+  padding:8px;border-radius:12px;text-align:center;
+  font-size:12.5px;font-weight:700;color:var(--muted-2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.reel-item.now{
+  order:2;font-size:16px;font-weight:800;color:var(--ink);
+  background:#fff;box-shadow:0 6px 14px rgba(150,110,95,.1);padding:12px 8px;
+}
+.reel-item.prev{order:1;opacity:.55}
+.reel-item.next{order:3;opacity:.55}
+.roulette-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.rchip{
+  display:inline-flex;align-items:center;gap:1px;background:var(--cream-2);
+  border-radius:999px;padding:6px 5px 6px 11px;font-size:11.5px;font-weight:700;color:var(--ink-soft);
+}
+.rchip-del{
+  border:0;background:transparent;color:var(--muted-2);font-size:13px;line-height:1;
+  padding:2px 5px;cursor:pointer;font-family:inherit;
+}
+.add-row{display:flex;gap:7px;margin-top:11px}
+.add-row input{margin-top:0;flex:1;font-size:12.5px;padding:11px 12px;border-radius:13px}
+.btn-soft.sm{width:auto;margin-top:0;padding:11px 16px;font-size:12.5px}
+.spin-result{font-size:21px;font-weight:800;color:var(--rose-deep);margin-bottom:20px}
+
+/* ---------- 상태 시트 ---------- */
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}
+.status-opt{
+  display:flex;align-items:center;gap:8px;
+  background:var(--cream-2);border:1px solid transparent;border-radius:16px;
+  padding:13px 14px;font-family:inherit;font-size:13px;font-weight:800;color:var(--ink-soft);
+  cursor:pointer;
+}
+.status-opt.on{background:#FFF2F6;border-color:#FFDDE6;color:var(--rose-deep)}
+.so-emoji{font-size:17px}
+
 @media (max-width:360px){
   .hero-title{font-size:24px}
   .brand-copy h1{font-size:17px}

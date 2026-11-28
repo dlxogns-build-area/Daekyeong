@@ -445,8 +445,8 @@ textarea{resize:none;line-height:1.55}
 .cheer-line.is-hidden{display:none}
 
 .decor{
-  position:absolute;z-index:2;width:30px;height:30px;border-radius:50%;
-  display:grid;place-items:center;font-size:14px;padding:0;border:1px solid rgba(255,255,255,.85);
+  position:absolute;z-index:2;width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;font-size:16px;padding:0;border:1px solid rgba(255,255,255,.85);
   background:rgba(255,251,248,.92);box-shadow:0 4px 12px rgba(110,70,55,.2);
   cursor:pointer;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;
   transition:opacity .25s ease,transform .25s ease;

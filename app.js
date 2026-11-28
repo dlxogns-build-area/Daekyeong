@@ -1179,7 +1179,7 @@
     setMode('test');
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=9').catch(function (e) { console.warn('SW 등록 실패', e); });
+      navigator.serviceWorker.register('sw.js?v=10').catch(function (e) { console.warn('SW 등록 실패', e); });
     }
 
     if (!settings.me) openWho();

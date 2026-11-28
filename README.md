@@ -11,7 +11,9 @@
 - 390px 미리보기(개발용): https://dlxogns-build-area.github.io/Daekyeong/dev/mobile-preview.html
 
 ![우리집](docs/home.png)
-![사랑해 팝업](docs/popup.png)
+![사랑해 팝업](docs/love.png)
+![쪽지](docs/notes.png)
+![기념일·데이트 뽑기](docs/anniv.png)
 
 ---
 

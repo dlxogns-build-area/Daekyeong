@@ -3,13 +3,13 @@
  * - Web Push 수신 → "💗 ○○님이 사랑해를 보냈어요!" 알림
  * - 알림 클릭 → 앱 열기/포커스
  */
-const VERSION = 'td-house-v4';
+const VERSION = 'td-house-v5';
 const CORE = [
   './',
   './index.html',
-  './styles.css?v=3',
-  './app.js?v=3',
-  './config.js?v=3',
+  './styles.css?v=4',
+  './app.js?v=4',
+  './config.js?v=4',
   './manifest.json',
   './assets/couple-room.webp',
   './assets/couple-room.jpg',

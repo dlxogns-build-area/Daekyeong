@@ -261,10 +261,10 @@
     var start = parseDay(settings.startDate);
     var tilt = [];
     for (var n = 600; n <= 1300; n += 100) {
-      tilt.push({ key: 'd' + n, badge: n + '일', title: n + '일 기념일', date: addDays(start, n - 1) });
+      tilt.push({ key: 'd' + n, badge: n + '일', title: n + '일 기념일', date: addDays(start, n - 1), type: 'milestone' });
     }
     for (var y = 1; y <= 4; y++) {
-      tilt.push({ key: 'y' + y, badge: y + '주년', title: y + '주년', date: addYears(start, y) });
+      tilt.push({ key: 'y' + y, badge: y + '주년', title: y + '주년', date: addYears(start, y), type: 'milestone' });
     }
     var b = CFG.BIRTHDAYS || {};
     Object.keys(b).forEach(function (who) {
@@ -272,7 +272,7 @@
       var now = new Date();
       var d = new Date(now.getFullYear(), md[0] - 1, md[1]);
       if (diffDays(d) < 0) d = new Date(now.getFullYear() + 1, md[0] - 1, md[1]);
-      tilt.push({ key: 'b-' + who, badge: '생일', title: who + '님 생일', date: d });
+      tilt.push({ key: 'b-' + who, badge: '생일', title: who + '님 생일', date: d, type: 'birthday' });
     });
     tilt = tilt.filter(function (a) { return diffDays(a.date) >= 0; });
     tilt.sort(function (a, b2) { return a.date - b2.date; });
@@ -302,7 +302,7 @@
     var last = list.length ? list[list.length - 1] : null;
     $('#lastLove').textContent = last ? relTime(last.at) : '아직 없어요';
 
-    var next = anniversaries()[0];
+    var next = anniversaries().filter(function (a) { return a.type === 'milestone'; })[0];
     $('#nextAnniv').textContent = next ? (next.title + ' · ' + dLabel(next.date)) : '—';
 
     $('#noteTo').textContent = partner + '님에게';

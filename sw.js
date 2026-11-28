@@ -3,7 +3,7 @@
  * - Web Push 수신 → "💗 ○○님이 사랑해를 보냈어요!" 알림
  * - 알림 클릭 → 앱 열기/포커스
  */
-const VERSION = 'td-house-v2';
+const VERSION = 'td-house-v3';
 const CORE = [
   './',
   './index.html',
@@ -55,19 +55,37 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const network = fetch(req)
-        .then((res) => {
+  const isImage = /\.(png|jpe?g|webp|svg|ico)$/i.test(url.pathname);
+
+  if (isImage) {
+    // 이미지는 용량이 커서 캐시 우선
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
             caches.open(VERSION).then((c) => c.put(req, copy));
           }
           return res;
-        })
-        .catch(() => cached);
-      return cached || network;
-    })
+        });
+      })
+    );
+    return;
+  }
+
+  // HTML·CSS·JS는 항상 새 버전을 먼저 받아오고, 오프라인일 때만 캐시를 쓴다.
+  // (캐시 우선으로 두면 업데이트 직후 옛 화면과 새 화면이 섞인다)
+  event.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(VERSION).then((c) => c.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
   );
 });
 

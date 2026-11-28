@@ -133,6 +133,8 @@
     var mini = $('#supaMode');
     mini.setAttribute('data-mode', mode);
     mini.textContent = mode === 'live' ? 'LIVE' : 'TEST';
+    var note = $('#modeNote');
+    if (note) note.classList.toggle('is-hidden', mode === 'live');
   }
 
   async function initRemote(userAction) {
@@ -304,6 +306,12 @@
     $('#nextAnniv').textContent = next ? (next.title + ' · ' + dLabel(next.date)) : '—';
 
     $('#noteTo').textContent = partner + '님에게';
+
+    var note = $('#modeNote');
+    if (note && state.mode !== 'live') {
+      note.innerHTML = '지금은 <b>테스트 모드</b>예요. 기록이 이 폰에만 남고, 설정에서 Supabase를 연결하면 ' +
+        partner + '님 폰과 실시간으로 이어져요. <button class="link" data-goto="settings">연결하기</button>';
+    }
   }
 
   function renderNotes() {
@@ -336,7 +344,7 @@
     $('#startLabel').textContent = start.getFullYear() + '년 ' + (start.getMonth() + 1) + '월 ' + start.getDate() + '일';
 
     var wrap = $('#annivList');
-    var list = anniversaries();
+    var list = anniversaries().slice(0, 8);
     if (!list.length) {
       wrap.innerHTML = '<div class="card"><p class="muted">다가오는 기념일이 없어요.</p></div>';
       return;
@@ -696,6 +704,10 @@
     });
 
     $('#saveSupabaseBtn').addEventListener('click', saveSupabaseSettings);
+    document.addEventListener('click', function (e) {
+      var go = e.target.closest('[data-goto]');
+      if (go) switchTab(go.dataset.goto);
+    });
     $('#resetBtn').addEventListener('click', resetLocal);
     $('#shareBtn').addEventListener('click', shareApp);
     $('#replyBtn').addEventListener('click', function () { sendLove({ closePopup: true }); });

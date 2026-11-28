@@ -99,17 +99,27 @@ img{display:block}
 /* ---------- hero ---------- */
 .hero{padding:20px 20px 22px}
 .hero h2{
-  font-size:24.5px;line-height:1.36;font-weight:800;letter-spacing:-.03em;
+  font-size:25.5px;line-height:1.36;font-weight:800;letter-spacing:-.03em;
   margin:14px 0 9px;
 }
 .hero p{color:var(--muted);font-size:14.5px}
 
 /* ---------- controls ---------- */
-.controls{display:flex;align-items:center;gap:8px;margin:16px 0 14px}
+.controls{display:flex;align-items:center;gap:8px;margin:16px 0 10px}
+.mode-note{
+  font-size:11.8px;color:#8B95A7;line-height:1.55;background:#EDF1F6;
+  border-radius:14px;padding:10px 13px;margin:0 0 14px;
+}
+.mode-note b{color:#5C6678;font-weight:800}
+.mode-note.is-hidden{display:none}
+.link{
+  background:none;border:0;padding:0;font-family:inherit;font-size:11.8px;
+  font-weight:800;color:var(--mint-deep);cursor:pointer;text-decoration:underline;
+}
 .btn-primary{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
   background:var(--navy);color:#fff;border:0;border-radius:999px;
-  padding:14px 18px;font-size:14.8px;font-weight:700;letter-spacing:-.01em;
+  padding:15px 18px;font-size:14.8px;font-weight:700;letter-spacing:-.01em;
   box-shadow:0 8px 18px rgba(22,27,38,.2);cursor:pointer;
   transition:transform .12s ease,box-shadow .12s ease;
   white-space:nowrap;

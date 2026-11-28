@@ -133,4 +133,4 @@ GitHub Pages가 `main` 브랜치 루트를 서빙하므로 1~2분 뒤 자동 반
 
 ---
 
-made for 태훈 & 대경 · D+521 🐰
+made for 태훈 & 대경 🐰

@@ -12,8 +12,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "theme_color": "#FAF7F5",
-  "background_color": "#FAF7F5",
+  "theme_color": "#F4F2F0",
+  "background_color": "#F4F2F0",
   "categories": [
     "lifestyle",
     "social"

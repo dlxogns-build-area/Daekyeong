@@ -1,4 +1,4 @@
-/* T & D House — 앱 로직
+/* T & D House — v2 app logic
  * TEST 모드: 이 폰(localStorage)에서만 동작하는 데모
  * LIVE 모드: Supabase Realtime + Web Push
  */
@@ -13,20 +13,21 @@
   var NAMES = ['태훈', '대경'];
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
   var DAY = 86400000;
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   var STATUS_OPTIONS = [
-    { key: 'going', emoji: '🚗', label: '가는 중' },
-    { key: 'work', emoji: '💼', label: '일하는 중' },
-    { key: 'game', emoji: '🎮', label: '게임 중' },
-    { key: 'rest', emoji: '🥤', label: '쉬는 중' },
-    { key: 'sleep', emoji: '💤', label: '자는 중' },
-    { key: 'home', emoji: '🏠', label: '집에 있음' }
+    { key: 'going', icon: 'car', label: '가는 중' },
+    { key: 'work', icon: 'briefcase', label: '일하는 중' },
+    { key: 'game', icon: 'gamepad-2', label: '게임 중' },
+    { key: 'rest', icon: 'cup-soda', label: '쉬는 중' },
+    { key: 'sleep', icon: 'moon', label: '자는 중' },
+    { key: 'home', icon: 'house', label: '집에 있음' }
   ];
 
   var CHEERS = {
-    endure: { emoji: '💪', label: '오늘도 참았다', msg: '오늘도 잘 참았어요. 내일도 같이 힘내요!' },
-    shake: { emoji: '🥤', label: '쉐이크 화이팅', msg: '쉐이크 한 잔의 하루, 내가 응원하고 있어요!' },
-    miss: { emoji: '🫂', label: '보고싶다', msg: '지금 많이 보고 싶어요. 얼른 안아줄게요.' }
+    endure: { icon: 'flame', label: '오늘도 참았다', msg: '오늘도 잘 참았어요. 내일도 같이 힘내요!' },
+    shake: { icon: 'cup-soda', label: '쉐이크 화이팅', msg: '쉐이크 한 잔의 하루, 내가 응원하고 있어요!' },
+    miss: { icon: 'heart-handshake', label: '보고싶다', msg: '지금 많이 보고 싶어요. 얼른 안아줄게요.' }
   };
 
   var DECOR = [
@@ -40,6 +41,96 @@
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  /* ---------------- 아이콘 ---------------- */
+  function icon(name, cls) {
+    return '<i data-lucide="' + name + '"' + (cls ? ' class="' + cls + '"' : '') + '></i>';
+  }
+  var iconRaf = 0;
+  function refreshIcons() {
+    if (!window.lucide || !window.lucide.createIcons) return;
+    try { window.lucide.createIcons({ attrs: { 'stroke-width': 1.75 } }); } catch (e) { /* noop */ }
+  }
+  function scheduleIcons() {
+    if (iconRaf) return;
+    iconRaf = requestAnimationFrame(function () { iconRaf = 0; refreshIcons(); });
+  }
+  function ensureIcons() {
+    if (window.lucide) { refreshIcons(); return; }
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/lucide@0.555.0/dist/umd/lucide.min.js';
+    s.onload = refreshIcons;
+    document.head.appendChild(s);
+  }
+
+  /* ---------------- 숫자 카운트업 ---------------- */
+  function countUp(el, target) {
+    if (!el) return;
+    target = Number(target) || 0;
+    var from = Number(el.dataset.val || 0);
+    el.dataset.val = target;
+    if (from === target) { el.textContent = target; return; }
+    if (REDUCED) { el.textContent = target; return; }
+    var t0 = performance.now(), dur = 620;
+    function tick(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(from + (target - from) * e);
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------------- confetti ---------------- */
+  var heartShapeCache;
+  function heartShape() {
+    if (heartShapeCache !== undefined) return heartShapeCache;
+    heartShapeCache = null;
+    if (!window.confetti || !window.confetti.shapeFromPath) return null;
+    try {
+      heartShapeCache = window.confetti.shapeFromPath({
+        path: 'M50 92 C16 68 2 50 2 30 C2 14 14 4 28 4 C38 4 46 11 50 19 C54 11 62 4 72 4 C86 4 98 14 98 30 C98 50 84 68 50 92 Z'
+      });
+    } catch (e) { heartShapeCache = null; }
+    return heartShapeCache;
+  }
+  function celebrate(originEl, big) {
+    if (REDUCED || !window.confetti) return;
+    var o = { x: 0.5, y: 0.58 };
+    if (originEl && originEl.getBoundingClientRect) {
+      var r = originEl.getBoundingClientRect();
+      o = { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight };
+    }
+    var colors = ['#F4395C', '#FF8FA3', '#FFC9A3', '#FFD9E2', '#FFFFFF'];
+    window.confetti({
+      particleCount: big ? 78 : 46, spread: big ? 78 : 60, startVelocity: big ? 38 : 32,
+      origin: o, colors: colors, ticks: 160, gravity: 1.05, scalar: 0.8, zIndex: 90,
+      disableForReducedMotion: true
+    });
+    var heart = heartShape();
+    if (heart) {
+      window.confetti({
+        particleCount: big ? 12 : 8, spread: 84, startVelocity: 26, origin: o,
+        colors: ['#F4395C', '#FF7E99', '#D91B43'], shapes: [heart],
+        scalar: 1.05, ticks: 160, gravity: 0.9, zIndex: 90, disableForReducedMotion: true
+      });
+    }
+  }
+
+  function ripple(btn, ev) {
+    if (REDUCED || !btn) return;
+    var r = btn.getBoundingClientRect();
+    var size = Math.max(r.width, r.height) * 1.2;
+    var s = document.createElement('span');
+    s.className = 'ripple';
+    s.style.width = s.style.height = size + 'px';
+    var cx = ev && ev.clientX ? ev.clientX : r.left + r.width / 2;
+    var cy = ev && ev.clientY ? ev.clientY : r.top + r.height / 2;
+    s.style.left = (cx - r.left - size / 2) + 'px';
+    s.style.top = (cy - r.top - size / 2) + 'px';
+    btn.appendChild(s);
+    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 680);
+  }
 
   /* ---------------- 상태 ---------------- */
   var settings = loadSettings();
@@ -183,14 +274,17 @@
   /* ---------------- 모드 ---------------- */
   function setMode(mode) {
     state.mode = mode;
-    var badge = $('#modeBadge');
-    badge.setAttribute('data-mode', mode);
-    $('#modeText').textContent = mode === 'live' ? 'LIVE' : mode === 'connecting' ? '…' : 'TEST';
     var mini = $('#supaMode');
-    mini.setAttribute('data-mode', mode);
-    mini.textContent = mode === 'live' ? 'LIVE' : 'TEST';
+    if (mini) {
+      mini.setAttribute('data-mode', mode);
+      mini.textContent = mode === 'live' ? 'LIVE' : mode === 'connecting' ? '…' : 'TEST';
+    }
     var note = $('#modeNote');
-    if (note) note.classList.toggle('is-hidden', mode === 'live');
+    if (note) {
+      note.classList.toggle('is-hidden', mode === 'live');
+      var txt = $('#modeNoteText');
+      if (txt) txt.textContent = '테스트 모드 · 기록이 이 폰에만 남아요';
+    }
   }
 
   async function initRemote(userAction) {
@@ -204,7 +298,8 @@
       return false;
     }
     setMode('connecting');
-    $('#supaState').textContent = '연결 확인 중…';
+    var st = $('#supaState');
+    if (st) st.textContent = '연결 확인 중…';
     try {
       var mod = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
       var sb = mod.createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -215,18 +310,18 @@
       unsubscribeAll();
       await Promise.all([loadRemoteToday(), loadRemoteNotes(), loadStatuses(), loadTotal()]);
       subscribeRealtime();
-      $('#supaState').textContent = '연결됐어요. 이제 두 폰이 실시간으로 이어져요.';
+      if (st) st.textContent = '연결됐어요. 이제 두 폰이 실시간으로 이어져요.';
       renderAll();
-      if (userAction) toast('LIVE 모드로 연결됐어요 💚');
+      if (userAction) toast('LIVE 모드로 연결됐어요');
       return true;
     } catch (err) {
       console.error('[T&D] live init failed', err);
       state.sb = null;
       setMode('test');
       await loadLocal();
-      $('#supaState').textContent = '연결 실패: ' + (err && err.message ? err.message : 'URL·키를 확인해 주세요');
+      if (st) st.textContent = '연결 실패: ' + (err && err.message ? err.message : 'URL·키를 확인해 주세요');
       renderAll();
-      if (userAction) toast('연결에 실패해 테스트 모드로 동작해요');
+      if (userAction) toast('연결에 실패해 테스트 모드로 동작해요', true);
       return false;
     }
   }
@@ -314,7 +409,7 @@
         var n = payload.new;
         state.notes.unshift({ id: n.id, sender: n.sender, content: n.content, at: n.created_at });
         renderNotes();
-        if (n.sender !== settings.me) toast(n.sender + '님이 쪽지를 남겼어요 ✉️');
+        if (n.sender !== settings.me) toast(n.sender + '님이 쪽지를 남겼어요');
       })
       .subscribe();
 
@@ -325,7 +420,7 @@
         state.statuses[r.user_name] = { key: r.status_key, emoji: r.emoji, label: r.label, at: r.updated_at };
         renderStatus();
         if (r.user_name !== settings.me) {
-          toast(r.user_name + '님은 지금 ' + r.emoji + ' ' + r.label);
+          toast(r.user_name + '님은 지금 ' + r.label);
         }
       })
       .subscribe();
@@ -343,13 +438,20 @@
     renderMileage();
     renderRoulette();
     renderSettings();
+    scheduleIcons();
   }
 
   function renderHeader() {
     var n = dayNumber(settings.startDate);
-    $$('[data-dday]').forEach(function (el) { el.textContent = 'D+' + n; });
     var days = $('#loveDays');
-    if (days) days.textContent = n + '일째';
+    if (days) days.textContent = n + '일';
+    var room = $('#roomDday');
+    if (room) room.textContent = 'D+' + n;
+    var me = settings.me ? settings.me.slice(0, 1) : '나';
+    var you = settings.me ? partnerName().slice(0, 1) : '대';
+    var am = $('#avaMe'), ay = $('#avaYou');
+    if (am) am.textContent = me;
+    if (ay) ay.textContent = you;
   }
 
   function todayPings() {
@@ -359,12 +461,12 @@
 
   function anniversaries() {
     var start = parseDay(settings.startDate);
-    var tilt = [];
+    var list = [];
     for (var n = 600; n <= 1300; n += 100) {
-      tilt.push({ key: 'd' + n, badge: n + '일', title: n + '일 기념일', date: addDays(start, n - 1), type: 'milestone' });
+      list.push({ key: 'd' + n, badge: n + '일', title: n + '일 기념일', date: addDays(start, n - 1), type: 'milestone' });
     }
     for (var y = 1; y <= 4; y++) {
-      tilt.push({ key: 'y' + y, badge: y + '주년', title: y + '주년', date: addYears(start, y), type: 'milestone' });
+      list.push({ key: 'y' + y, badge: y + '주년', title: y + '주년', date: addYears(start, y), type: 'milestone' });
     }
     var b = CFG.BIRTHDAYS || {};
     Object.keys(b).forEach(function (who) {
@@ -372,11 +474,16 @@
       var now = new Date();
       var d = new Date(now.getFullYear(), md[0] - 1, md[1]);
       if (diffDays(d) < 0) d = new Date(now.getFullYear() + 1, md[0] - 1, md[1]);
-      tilt.push({ key: 'b-' + who, badge: '생일', title: who + '님 생일', date: d, type: 'birthday' });
+      list.push({ key: 'b-' + who, badge: '생일', title: who + '님 생일', date: d, type: 'birthday' });
     });
-    tilt = tilt.filter(function (a) { return diffDays(a.date) >= 0; });
-    tilt.sort(function (a, b2) { return a.date - b2.date; });
-    return tilt;
+    list = list.filter(function (a) { return diffDays(a.date) >= 0; });
+    list.sort(function (a, b2) { return a.date - b2.date; });
+    return list;
+  }
+
+  function statusIcon(key) {
+    var opt = STATUS_OPTIONS.filter(function (s) { return s.key === key; })[0];
+    return opt ? opt.icon : 'rabbit';
   }
 
   function renderStatus() {
@@ -384,18 +491,25 @@
     var mine = settings.me ? state.statuses[settings.me] : null;
     var theirs = state.statuses[partner];
 
-    var pm = $('#statusMine');
-    if (pm) {
-      pm.querySelector('.sp-emoji').textContent = mine ? mine.emoji : '🐰';
-      pm.querySelector('.sp-text').textContent = '나 · ' + (mine ? mine.label : '상태 고르기');
-      pm.classList.toggle('has-status', !!mine);
+    var nameEl = $('#statusTheirsName');
+    if (nameEl) nameEl.textContent = partner + '님';
+
+    var tIcon = $('#statusTheirsIcon');
+    if (tIcon) {
+      tIcon.innerHTML = icon(theirs ? statusIcon(theirs.key) : 'rabbit');
+      tIcon.className = 'row-icon ' + (theirs ? 'amber' : 'grey');
     }
-    var pt = $('#statusTheirs');
-    if (pt) {
-      pt.querySelector('.sp-emoji').textContent = theirs ? theirs.emoji : '🐰';
-      pt.querySelector('.sp-text').textContent = partner + '님 · ' + (theirs ? theirs.label : '아직 몰라요');
-      pt.classList.toggle('has-status', !!theirs);
+    var tText = $('#statusTheirsText');
+    if (tText) tText.textContent = theirs ? theirs.label + ' · ' + relTime(theirs.at) : '아직 몰라요';
+
+    var mIcon = $('#statusMineIcon');
+    if (mIcon) {
+      mIcon.innerHTML = icon(mine ? statusIcon(mine.key) : 'rabbit');
+      mIcon.className = 'row-icon ' + (mine ? '' : 'grey');
     }
+    var mText = $('#statusMineText');
+    if (mText) mText.textContent = mine ? mine.label + ' · ' + relTime(mine.at) : '상태를 골라보세요';
+    scheduleIcons();
   }
 
   function openStatusSheet() {
@@ -404,24 +518,25 @@
     $('#statusGrid').innerHTML = STATUS_OPTIONS.map(function (s) {
       var on = mine && mine.key === s.key;
       return '<button class="status-opt' + (on ? ' on' : '') + '" data-status="' + s.key + '">' +
-        '<span class="so-emoji">' + s.emoji + '</span><span class="so-label">' + s.label + '</span></button>';
+        icon(s.icon) + '<span>' + s.label + '</span></button>';
     }).join('');
     openOverlay('statusModal');
+    scheduleIcons();
   }
 
   async function chooseStatus(key) {
     var opt = STATUS_OPTIONS.filter(function (s) { return s.key === key; })[0];
     if (!opt || !settings.me) return;
-    var entry = { key: opt.key, emoji: opt.emoji, label: opt.label, at: new Date().toISOString() };
+    var entry = { key: opt.key, label: opt.label, at: new Date().toISOString() };
     if (state.mode === 'live' && state.sb) {
       try {
         var res = await state.sb.from('couple_status').upsert({
-          user_name: settings.me, status_key: opt.key, emoji: opt.emoji,
+          user_name: settings.me, status_key: opt.key,
           label: opt.label, updated_at: new Date().toISOString()
         }, { onConflict: 'user_name' });
         if (res.error) throw new Error(res.error.message);
       } catch (err) {
-        toast('상태를 바꾸지 못했어요: ' + (err.message || '연결 확인'));
+        toast('상태를 바꾸지 못했어요: ' + (err.message || '연결 확인'), true);
         return;
       }
     } else {
@@ -432,7 +547,7 @@
     state.statuses[settings.me] = entry;
     closeOverlay('statusModal');
     renderStatus();
-    toast('지금은 ' + opt.emoji + ' ' + opt.label + ' 으로 알렸어요');
+    toast("지금은 '" + opt.label + "'으로 알렸어요");
     if (navigator.vibrate) { try { navigator.vibrate(20); } catch (e) { /* noop */ } }
   }
 
@@ -440,77 +555,89 @@
     var me = settings.me || '나';
     var partner = partnerName();
     var list = todayPings();
-    var mine = list.filter(function (p) { return p.sender === me; }).length;
-    var theirs = list.filter(function (p) { return p.sender !== me && p.receiver === me; }).length;
-    var cheers = list.filter(function (p) { return p.kind && p.kind.indexOf('cheer:') === 0; }).length;
+    var mine = list.filter(function (p) { return p.sender === me; });
+    var theirs = list.filter(function (p) { return p.sender !== me && p.receiver === me; });
+    var cheers = list.filter(function (p) { return p.kind && p.kind.indexOf('cheer:') === 0; });
 
-    $('#greeting').textContent = '오늘도 ' + partner + '님 생각 중 🐰';
-    $('#heroTitle').innerHTML = partner + '님에게<br />사랑을 보내볼까요?';
-    $('#heroSub').textContent = partner + '님이 앱을 열어 두면 팝업이, 꺼져 있으면 알림이 도착해요.';
-    $('#ddayPill').textContent = 'D+' + dayNumber(settings.startDate);
-    $('#todayPill').textContent = '오늘 ' + list.length + '번';
+    var greet = $('#greeting');
+    if (greet) greet.textContent = '오늘도 ' + partner + '님 생각 중';
+    var title = $('#heroTitle');
+    if (title) title.innerHTML = esc(partner) + '님에게<br />사랑을 보내볼까요?';
+    var sub = $('#heroSub');
+    if (sub) sub.textContent = partner + '님이 앱을 열어 두면 팝업이, 꺼져 있으면 알림이 도착해요.';
 
-    $('#fromMe').textContent = settings.me || '나';
-    $('#toYou').textContent = partner;
-    $('#fromYou').textContent = partner;
-    $('#toMe').textContent = settings.me || '나';
-    $('#statMine').textContent = mine;
-    $('#statTheirs').textContent = theirs;
+    countUp($('#statMine'), mine.length);
+    countUp($('#statTheirs'), theirs.length);
+    countUp($('#statCheers'), cheers.length);
 
-    var cheerLine = $('#cheerLine');
-    if (cheerLine) {
-      cheerLine.classList.toggle('is-hidden', cheers === 0);
-      cheerLine.textContent = '💪 오늘 응원 스탬프 ' + cheers + '개';
-    }
+    var mineSub = $('#statMineSub');
+    if (mineSub) mineSub.textContent = mine.length ? '마지막 ' + relTime(mine[mine.length - 1].at) : '사랑해를 보내보세요';
+    var theirsSub = $('#statTheirsSub');
+    if (theirsSub) theirsSub.textContent = theirs.length ? '마지막 ' + relTime(theirs[theirs.length - 1].at) : '오늘은 아직 조용해요';
+    var theirsLabel = $('#statTheirsLabel');
+    if (theirsLabel) theirsLabel.textContent = partner + '님이 보낸 마음';
 
-    var last = list.length ? list[list.length - 1] : null;
-    $('#lastLove').textContent = last ? '마지막 ' + relTime(last.at) : '아직 없어요';
+    var cheerRow = $('#cheerStatRow');
+    if (cheerRow) cheerRow.classList.toggle('is-hidden', cheers.length === 0);
+
+    var lastLove = $('#lastLove');
+    if (lastLove) lastLove.textContent = list.length ? '함께 ' + list.length + '번' : '';
 
     var next = anniversaries().filter(function (a) { return a.type === 'milestone'; })[0];
     if (next) {
       var cur = dayNumber(settings.startDate);
       var target = dayIndexOf(next.date);
       var pct = Math.max(3, Math.min(100, Math.round((cur / target) * 100)));
-      $('#nextAnniv').textContent = next.title.replace(' 기념일', '') + ' · ' + dLabel(next.date);
-      $('#nextAnnivTitle').textContent = next.title;
-      $('#nextAnnivDate').textContent = fullDate(next.date);
-      $('#annivBar').style.width = pct + '%';
-      $('#progressFrom').textContent = 'D+' + cur;
-      $('#progressTo').textContent = 'D+' + target + '까지';
+      var pill = $('#nextAnniv');
+      if (pill) pill.textContent = dLabel(next.date);
+      var cap = $('#nextAnnivCaption');
+      if (cap) cap.textContent = '';
+      var nt = $('#nextAnnivTitle');
+      if (nt) nt.textContent = next.title;
+      var nd = $('#nextAnnivDate');
+      if (nd) nd.textContent = fullDate(next.date);
+      var bar = $('#annivBar');
+      if (bar) bar.style.width = pct + '%';
+      var pf = $('#progressFrom');
+      if (pf) pf.textContent = 'D+' + cur;
+      var pt = $('#progressTo');
+      if (pt) pt.textContent = next.title.replace(' 기념일', '') + '까지 ' + Math.max(0, target - cur) + '일';
     }
 
-    $('#noteTo').textContent = partner + '님에게';
+    var to = $('#noteTo');
+    if (to) to.textContent = partner + '님에게';
+    var ca = $('#composeAva');
+    if (ca) ca.textContent = me.slice(0, 1);
     renderPreview();
-
-    var note = $('#modeNote');
-    if (note && state.mode !== 'live') {
-      note.innerHTML = '지금은 <b>테스트 모드</b>예요. 기록이 이 폰에만 남고, 설정에서 Supabase를 연결하면 ' +
-        partner + '님 폰과 실시간으로 이어져요. <button class="link" data-goto="settings">연결하기</button>';
-    }
   }
 
   function renderNotes() {
     var wrap = $('#noteList');
+    if (!wrap) return;
     var notes = state.notes.slice().sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
-    $('#noteCount').textContent = notes.length + '장';
+    var count = $('#noteCount');
+    if (count) count.textContent = notes.length + '장';
     renderPreview(notes);
     if (!notes.length) {
-      wrap.innerHTML = '<div class="note-empty">아직 쪽지가 없어요.<br />첫 쪽지를 남겨보세요 💌</div>';
+      wrap.innerHTML = '<div class="note-empty">' + icon('mail-open') + '<span>아직 쪽지가 없어요<br />첫 쪽지를 남겨보세요</span></div>';
+      scheduleIcons();
       return;
     }
     wrap.innerHTML = notes.map(function (n) {
       var mine = n.sender === settings.me;
       var initial = n.sender ? n.sender.slice(0, 1) : '?';
-      return '<div class="note' + (mine ? ' mine' : '') + '">' +
-        '<div class="note-top">' +
-        '<span class="avatar">' + esc(initial) + '</span>' +
+      return '<div class="note">' +
+        '<span class="avatar' + (mine ? ' me' : '') + '">' + esc(initial) + '</span>' +
+        '<div class="note-body">' +
+        '<div class="note-meta">' +
         '<span class="note-who">' + esc(n.sender || '쪽지') + '</span>' +
         (n.demo ? '<span class="demo-tag">예시</span>' : '') +
         '<span class="note-time">' + esc(relTime(n.at)) + '</span>' +
         '</div>' +
-        '<div class="note-text">' + esc(n.content) + '</div>' +
-        '</div>';
+        '<p class="note-text">' + esc(n.content) + '</p>' +
+        '</div></div>';
     }).join('');
+    scheduleIcons();
   }
 
   function renderPreview(list) {
@@ -518,29 +645,37 @@
     if (!el) return;
     var notes = (list || state.notes).slice().sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
     if (!notes.length) {
-      el.className = 'preview-empty';
-      el.textContent = '아직 쪽지가 없어요. 첫 마음을 남겨보세요 💌';
+      el.innerHTML = '<div class="preview-empty">' + icon('mail-open') + '<span>아직 쪽지가 없어요. 첫 마음을 남겨보세요</span></div>';
+      scheduleIcons();
       return;
     }
     var n = notes[0];
-    el.className = 'preview-note';
-    el.innerHTML = '<span class="avatar">' + esc((n.sender || '?').slice(0, 1)) + '</span>' +
-      '<span class="preview-copy">' +
-      '<span class="preview-who">' + esc(n.sender || '쪽지') + ' · ' + esc(relTime(n.at)) + '</span>' +
-      '<span class="preview-text">' + esc(n.content) + '</span>' +
-      '</span>';
+    var mine = n.sender === settings.me;
+    el.innerHTML = '<button class="row press" data-goto="notes">' +
+      '<span class="avatar' + (mine ? ' me' : '') + '">' + esc((n.sender || '?').slice(0, 1)) + '</span>' +
+      '<span class="row-copy">' +
+      '<strong>' + esc(n.sender || '쪽지') + ' · ' + esc(relTime(n.at)) + '</strong>' +
+      '<span class="note-preview-text">' + esc(n.content) + '</span>' +
+      '</span>' +
+      icon('chevron-right', 'chev') +
+      '</button>';
+    scheduleIcons();
   }
 
   function renderAnniv() {
     var n = dayNumber(settings.startDate);
-    $('#annivDays').textContent = n;
+    countUp($('#annivDays'), n);
+    var d = $('#annivDday');
+    if (d) d.textContent = 'D+' + n;
     var start = parseDay(settings.startDate);
-    $('#startLabel').textContent = start.getFullYear() + '년 ' + (start.getMonth() + 1) + '월 ' + start.getDate() + '일';
+    var sl = $('#startLabel');
+    if (sl) sl.textContent = start.getFullYear() + '년 ' + (start.getMonth() + 1) + '월 ' + start.getDate() + '일';
 
     var wrap = $('#annivList');
+    if (!wrap) return;
     var list = anniversaries().slice(0, 8);
     if (!list.length) {
-      wrap.innerHTML = '<div class="card"><p class="section-sub">다가오는 기념일이 없어요.</p></div>';
+      wrap.innerHTML = '<p class="section-sub">다가오는 기념일이 없어요.</p>';
       return;
     }
     wrap.innerHTML = list.map(function (a, i) {
@@ -562,15 +697,17 @@
     var prevUnlocked = DECOR.filter(function (d) { return state.total >= d.n; }).slice(-1)[0];
     var from = prevUnlocked ? prevUnlocked.n : 0;
 
+    var mileNext = $('#mileNext');
+    var bar = $('#mileBar');
     if (next) {
-      $('#mileNext').textContent = next.emoji + ' ' + next.name + '까지 ' + (next.n - state.total) + '번 남았어요';
+      if (mileNext) mileNext.innerHTML = next.emoji + ' ' + esc(next.name) + '까지 <b>' + (next.n - state.total) + '번</b> 남았어요';
       var span = next.n - from;
       var done = state.total - from;
       var pct = Math.max(3, Math.min(100, Math.round((done / span) * 100)));
-      $('#mileBar').style.width = pct + '%';
+      if (bar) bar.style.width = pct + '%';
     } else {
-      $('#mileNext').textContent = '모든 소품을 모았어요! 우리 방이 가득 찼어요 🎉';
-      $('#mileBar').style.width = '100%';
+      if (mileNext) mileNext.innerHTML = '모든 소품을 모았어요. 우리 방이 가득 찼어요';
+      if (bar) bar.style.width = '100%';
     }
 
     var grid = $('#decorGrid');
@@ -578,32 +715,22 @@
       grid.innerHTML = DECOR.map(function (d) {
         var unlocked = state.total >= d.n;
         var on = unlocked && state.decor[d.n] !== false;
-        return '<button class="decor-item' + (unlocked ? (on ? ' on' : '') : ' locked') + '" data-decor-item="' + d.n + '">' +
-          '<span class="di-emoji">' + d.emoji + '</span>' +
-          '<span class="di-name">' + esc(d.name) + '</span>' +
-          '<span class="di-state">' + (unlocked ? (on ? '방에 있음' : '숨김') : d.n + '번째 해금') + '</span>' +
+        return '<button class="shelf-item ' + (unlocked ? (on ? 'on' : '') : 'locked') + '" data-decor-item="' + d.n + '" aria-label="' + esc(d.name) + '">' +
+          '<span class="shelf-thumb"><span>' + d.emoji + '</span>' +
+          (unlocked ? '' : '<span class="shelf-lock">' + icon('lock') + '</span>') +
+          '</span>' +
+          '<span class="shelf-name">' + esc(d.name) + '</span>' +
           '</button>';
       }).join('');
+      scheduleIcons();
     }
-    renderDecorBadges();
-  }
-
-  function renderDecorBadges() {
-    $$('[data-decor]').forEach(function (el) {
-      var n = Number(el.dataset.decor);
-      var item = DECOR.filter(function (d) { return d.n === n; })[0];
-      var unlocked = item && state.total >= item.n;
-      var on = unlocked && state.decor[n] !== false;
-      el.classList.toggle('is-on', !!on);
-      el.setAttribute('aria-hidden', on ? 'false' : 'true');
-    });
   }
 
   function toggleDecor(n) {
     var item = DECOR.filter(function (d) { return d.n === n; })[0];
     if (!item) return;
     if (state.total < item.n) {
-      toast(item.emoji + ' ' + item.name + '은 ' + item.n + '번째 마음에 열려요');
+      toast(item.name + ' · ' + item.n + '번째 마음에 열려요');
       return;
     }
     var nowOn = state.decor[n] === false;
@@ -611,7 +738,7 @@
     saveDecorPrefs();
     renderMileage();
     toast(nowOn ? item.emoji + ' ' + item.name + ' 방에 놓았어요' : item.name + '을 살짝 숨겼어요');
-    if (nowOn) burstHearts(document.body, 5, 0.45, ['✨', '💗', item.emoji]);
+    if (nowOn) burstHearts(document.body, 6, 0.5, ['✨', '💗', item.emoji]);
   }
 
   /* ---------------- 데이트 뽑기 ---------------- */
@@ -619,19 +746,23 @@
     var list = state.roulette;
     if (!list.length) return;
     var n = list.length;
-    $('#reelPrev').textContent = list[(i - 1 + n) % n];
-    $('#reelNow').textContent = list[i % n];
-    $('#reelNext').textContent = list[(i + 1) % n];
+    var prev = $('#reelPrev'), now = $('#reelNow'), nextEl = $('#reelNext');
+    if (prev) prev.textContent = list[(i - 1 + n) % n];
+    if (now) now.textContent = list[i % n];
+    if (nextEl) nextEl.textContent = list[(i + 1) % n];
   }
 
   function renderRoulette() {
     if (!$('#rouletteCount')) return;
     $('#rouletteCount').textContent = state.roulette.length + '개';
     setReel(state.reelIndex);
-    $('#rouletteList').innerHTML = state.roulette.map(function (item, i) {
-      return '<span class="rchip">' + esc(item) +
-        '<button class="rchip-del" data-del="' + i + '" aria-label="' + esc(item) + ' 삭제">×</button></span>';
-    }).join('');
+    var listEl = $('#rouletteList');
+    if (listEl) {
+      listEl.innerHTML = state.roulette.map(function (item, i) {
+        return '<span class="rchip">' + esc(item) +
+          '<button class="rchip-del" data-del="' + i + '" aria-label="' + esc(item) + ' 삭제">×</button></span>';
+      }).join('');
+    }
   }
 
   function spinRoulette() {
@@ -639,10 +770,11 @@
     if (state.roulette.length < 2) { toast('데이트 코스를 2개 이상 넣어 주세요'); return; }
     state.spinning = true;
     var btn = $('#spinBtn');
-    btn.disabled = true;
-    btn.textContent = '돌리는 중…';
+    var reel = $('#reel');
+    if (btn) { btn.disabled = true; btn.textContent = '돌리는 중…'; }
+    if (reel) reel.classList.add('is-rolling');
     var start = Date.now();
-    var dur = 1700;
+    var dur = 1900;
     state.spinResult = Math.floor(Math.random() * state.roulette.length);
 
     function step() {
@@ -650,7 +782,7 @@
       state.reelIndex = (state.reelIndex + 1) % state.roulette.length;
       setReel(state.reelIndex);
       if (t < 1) {
-        setTimeout(step, 45 + 240 * Math.pow(t, 3));
+        setTimeout(step, 42 + 250 * Math.pow(t, 3.2));
       } else {
         finishSpin();
       }
@@ -661,13 +793,15 @@
   function finishSpin() {
     state.spinning = false;
     var btn = $('#spinBtn');
-    btn.disabled = false;
-    btn.textContent = '한 번 더 돌리기';
+    var reel = $('#reel');
+    if (btn) { btn.disabled = false; btn.textContent = '한 번 더 돌리기'; }
+    if (reel) reel.classList.remove('is-rolling');
     state.reelIndex = state.spinResult;
     setReel(state.reelIndex);
     $('#spinResult').textContent = state.roulette[state.reelIndex];
     openOverlay('spinModal');
-    burstHearts($('#spinHearts'), 18, 0.95, ['💗', '🎉', '✨', '💕']);
+    burstHearts($('#spinHearts'), 16, 0.9, ['💗', '🎉', '✨', '💕']);
+    setTimeout(function () { celebrate(); }, 120);
     if (navigator.vibrate) { try { navigator.vibrate([60, 40, 120]); } catch (e) { /* noop */ } }
   }
 
@@ -693,14 +827,20 @@
     renderRoulette();
   }
 
+  var formDirty = false;
+
   function renderSettings() {
     $$('#whoSeg button').forEach(function (b) {
       b.classList.toggle('on', b.dataset.who === settings.me);
     });
-    $('#startDateInput').value = settings.startDate;
-    $('#supaUrl').value = settings.supabaseUrl || '';
-    $('#supaKey').value = settings.supabaseKey || '';
-    $('#vapidKey').value = settings.vapidKey || '';
+    var sd = $('#startDateInput');
+    if (sd) sd.value = settings.startDate;
+    if (!formDirty) {
+      var u = $('#supaUrl'), k = $('#supaKey'), v = $('#vapidKey');
+      if (u) u.value = settings.supabaseUrl || '';
+      if (k) k.value = settings.supabaseKey || '';
+      if (v) v.value = settings.vapidKey || '';
+    }
     updatePushState();
   }
 
@@ -715,7 +855,7 @@
     if (!settings.me) { openWho(); return false; }
     var me = settings.me, partner = partnerName();
     var kind = opts.kind || 'love';
-    var message = opts.message || '사랑해 ❤️';
+    var message = opts.message || '사랑해';
 
     if (state.mode === 'live' && state.sb) {
       try {
@@ -726,10 +866,10 @@
         state.pings.push(normalizePing(res.data));
         state.total += 1;
         triggerPush(partner, me, message, opts.pushTitle, opts.pushBody);
-        toast(opts.toast || (partner + '님에게 사랑해를 보냈어요 💗'));
+        if (!opts.silent) toast(opts.toast || (partner + '님에게 사랑해를 보냈어요'));
       } catch (err) {
         console.error('[T&D] send failed', err);
-        toast('보내지 못했어요: ' + (err.message || '연결을 확인해 주세요'));
+        toast('보내지 못했어요: ' + (err.message || '연결을 확인해 주세요'), true);
         return false;
       }
     } else {
@@ -741,7 +881,7 @@
       demoSave(demo);
       state.pings = demo.pings.slice();
       state.total = demo.pings.length;
-      toast((opts.toast || (partner + '님에게 사랑해를 보냈어요 💗')) + ' · 테스트');
+      if (!opts.silent) toast(opts.toast || (partner + '님에게 사랑해를 보냈어요'));
     }
 
     if (navigator.vibrate) { try { navigator.vibrate(28); } catch (e) { /* noop */ } }
@@ -753,8 +893,9 @@
 
   async function sendLove(opts) {
     opts = opts || {};
-    var ok = await sendPing({ kind: 'love', message: '사랑해 ❤️', toast: partnerName() + '님에게 사랑해를 보냈어요 💗' });
-    if (ok && opts.closePopup) closeOverlay('loveModal');
+    if (opts.closePopup) closeOverlay('loveModal');
+    var ok = await sendPing({ kind: 'love', message: '사랑해', toast: partnerName() + '님에게 사랑해를 보냈어요' });
+    return ok;
   }
 
   async function sendCheer(key) {
@@ -764,8 +905,9 @@
     var ok = await sendPing({
       kind: 'cheer:' + key,
       message: c.label,
-      toast: partnerName() + '님에게 ' + c.label + ' 응원을 보냈어요 ' + c.emoji,
-      pushTitle: me + '님이 ' + c.emoji + ' ' + c.label + ' 응원을 보냈어요!',
+      toast: partnerName() + '님에게 ' + c.label + ' 응원을 보냈어요',
+      silent: true,
+      pushTitle: me + '님이 ' + c.label + ' 응원을 보냈어요!',
       pushBody: c.msg
     });
     if (ok) showCheerPopup(c, partnerName(), true);
@@ -782,7 +924,7 @@
         'apikey': settings.supabaseKey || ''
       },
       body: JSON.stringify({
-        receiver: receiver, sender: sender, message: message || '사랑해 ❤️',
+        receiver: receiver, sender: sender, message: message || '사랑해',
         title: title || null, body: body || null
       })
     }).catch(function () { /* 푸시 실패해도 실시간 전달은 됨 */ });
@@ -795,12 +937,12 @@
       var c = CHEERS[p.kind.split(':')[1]];
       if (c) {
         showCheerPopup(c, sender, false);
-        notify(sender + '님이 ' + c.emoji + ' ' + c.label + ' 응원을 보냈어요!', c.msg);
+        notify(sender + '님이 ' + c.label + ' 응원을 보냈어요!', c.msg);
         return;
       }
     }
     showLovePopup(sender, p && p.message);
-    notify('💗 ' + sender + '님이 사랑해를 보냈어요!', '지금 앱을 열어 마음을 확인해 보세요.');
+    notify(sender + '님이 사랑해를 보냈어요!', '지금 앱을 열어 마음을 확인해 보세요.');
   }
 
   function notify(title, body) {
@@ -819,33 +961,37 @@
   }
 
   function showLovePopup(sender, message) {
-    $('#popupTitle').textContent = sender + '님이 사랑해를 보냈어요 💗';
-    $('#popupBody').textContent = message && message !== '사랑해 ❤️'
+    $('#popupTitle').textContent = sender + '님이 사랑해를 보냈어요';
+    $('#popupBody').textContent = message && message !== '사랑해'
       ? message
-      : '우리 집에 마음이 도착했어요.';
+      : '우리 집에 마음이 도착했어요';
     openOverlay('loveModal');
     burstHearts($('#heartLayer'), 22, 1);
+    setTimeout(function () { celebrate(); }, 100);
     if (navigator.vibrate) { try { navigator.vibrate([90, 50, 140]); } catch (e) { /* noop */ } }
   }
 
   function showCheerPopup(c, sender, sent) {
-    $('#cheerEmoji').textContent = c.emoji;
+    var wrap = $('#cheerIconWrap');
+    if (wrap) wrap.innerHTML = icon(c.icon);
+    scheduleIcons();
     $('#cheerTitle').textContent = sent
-      ? c.emoji + ' ' + c.label
-      : sender + '님이 ' + c.emoji + ' ' + c.label;
+      ? c.label
+      : sender + '님이 ' + c.label;
     $('#cheerBody').textContent = sent
       ? sender + '님에게 응원을 보냈어요. ' + c.msg
       : c.msg;
     openOverlay('cheerModal');
-    burstHearts($('#cheerHearts'), 18, 0.95, [c.emoji, '💗', '✨']);
+    burstHearts($('#cheerHearts'), 16, 0.9, ['💗', '✨']);
+    setTimeout(function () { celebrate(); }, 120);
     if (navigator.vibrate) { try { navigator.vibrate([70, 40, 110]); } catch (e) { /* noop */ } }
   }
 
   function burstHearts(host, count, scale, emojis) {
-    if (!host) return;
+    if (!host || REDUCED) return;
     var layer = document.createElement('div');
     layer.className = host === document.body ? 'hearts hearts-fixed' : 'hearts';
-    var list = emojis && emojis.length ? emojis : ['💗', '💖', '❤️', '💕', '🤍'];
+    var list = emojis && emojis.length ? emojis : ['💗', '💖', '❤️', '💕'];
     for (var i = 0; i < count; i++) {
       var s = document.createElement('span');
       s.className = 'heart';
@@ -857,7 +1003,7 @@
       layer.appendChild(s);
     }
     host.appendChild(layer);
-    setTimeout(function () { if (layer.parentNode) layer.parentNode.removeChild(layer); }, 3200);
+    setTimeout(function () { if (layer.parentNode) layer.parentNode.removeChild(layer); }, 3400);
   }
 
   /* ---------------- 쪽지 ---------------- */
@@ -876,7 +1022,7 @@
         state.notes.unshift({ id: res.data.id, sender: res.data.sender, content: res.data.content, at: res.data.created_at });
         renderNotes();
       } catch (err) {
-        toast('쪽지를 보내지 못했어요: ' + (err.message || '연결 확인'));
+        toast('쪽지를 보내지 못했어요: ' + (err.message || '연결 확인'), true);
         return;
       }
     } else {
@@ -888,7 +1034,8 @@
     }
     input.value = '';
     updateNoteHint();
-    toast(partner + '님에게 쪽지를 남겼어요 ✉️');
+    toast(partner + '님에게 쪽지를 남겼어요');
+    burstHearts(document.body, 5, 0.5, ['✉️', '💗', '✨']);
     if (navigator.vibrate) { try { navigator.vibrate(20); } catch (e) { /* noop */ } }
   }
 
@@ -903,15 +1050,15 @@
     if (!el) return;
     if (!('Notification' in window)) { el.textContent = '이 브라우저는 알림을 지원하지 않아요'; return; }
     var perm = Notification.permission;
-    if (perm === 'denied') { el.textContent = '알림이 차단돼 있어요. 브라우저 설정에서 허용해 주세요.'; return; }
-    if (perm !== 'granted') { el.textContent = '알림 권한이 꺼져 있어요.'; return; }
-    if (!state.sb) { el.textContent = '알림 권한 켜짐 · LIVE 연결 후 이 기기가 등록돼요.'; return; }
+    if (perm === 'denied') { el.textContent = '알림이 차단돼 있어요. 브라우저 설정에서 허용해 주세요'; return; }
+    if (perm !== 'granted') { el.textContent = '알림 권한이 꺼져 있어요'; return; }
+    if (!state.sb) { el.textContent = '권한 켜짐 · LIVE 연결 후 이 기기가 등록돼요'; return; }
     navigator.serviceWorker.ready.then(function (reg) {
       return reg.pushManager.getSubscription();
     }).then(function (sub) {
-      el.textContent = sub ? '알림 켜짐 · 이 폰으로 사랑해 알림이 도착해요.' : '권한은 켜졌지만 기기 등록이 안 됐어요. 다시 눌러 주세요.';
+      el.textContent = sub ? '알림 켜짐 · 이 폰으로 사랑해 알림이 도착해요' : '권한은 켜졌지만 기기 등록이 안 됐어요';
     }).catch(function () {
-      el.textContent = '알림 상태를 확인하지 못했어요.';
+      el.textContent = '알림 상태를 확인하지 못했어요';
     });
   }
 
@@ -958,7 +1105,7 @@
       updatePushState();
     } catch (err) {
       console.error('[T&D] push subscribe failed', err);
-      toast('알림 등록 실패: ' + (err.message || '설정을 확인해 주세요'));
+      toast('알림 등록 실패: ' + (err.message || '설정을 확인해 주세요'), true);
     }
   }
 
@@ -968,45 +1115,54 @@
     if (!el) return;
     el.classList.add('open');
     el.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
   }
   function closeOverlay(id) {
     var el = document.getElementById(id);
     if (!el) return;
     el.classList.remove('open');
     el.setAttribute('aria-hidden', 'true');
+    if (!$('.overlay.open')) document.body.style.overflow = '';
   }
 
-  function openWho() {
-    openOverlay('whoModal');
-  }
+  function openWho() { openOverlay('whoModal'); }
 
   var toastTimer = null;
-  function toast(msg) {
+  function toast(msg, isError) {
     var el = $('#toast');
+    if (!el) return;
+    if (!isError && $('.overlay.open')) return;
     el.textContent = msg;
+    el.classList.toggle('is-error', !!isError);
     el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
   }
 
-  /* ---------------- 탭 / 핀 ---------------- */
-  function switchTab(name) {
-    $$('.tab').forEach(function (t) { t.classList.toggle('is-active', t.dataset.tab === name); });
-    $$('.panel').forEach(function (p) { p.classList.toggle('is-active', p.id === 'panel-' + name); });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  /* ---------------- 탭 / 내비 ---------------- */
+  function movePill() {
+    var tab = $('.tab.is-active');
+    var pill = $('#navPill');
+    if (!tab || !pill) return;
+    pill.style.width = tab.offsetWidth + 'px';
+    pill.style.transform = 'translateX(' + tab.offsetLeft + 'px)';
   }
 
-  function handlePin(pin) {
-    if (pin === 'love') { sendLove(); return; }
-    if (pin === 'notes') { switchTab('notes'); $('#noteInput').focus(); return; }
-    if (pin === 'anniv') { switchTab('anniv'); return; }
-    if (pin === 'lounge') { openLounge(); return; }
+  function switchTab(name) {
+    $$('.tab').forEach(function (t) {
+      var on = t.dataset.tab === name;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $$('.panel').forEach(function (p) { p.classList.toggle('is-active', p.id === 'panel-' + name); });
+    movePill();
+    window.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
   }
 
   function openLounge() {
     var list = todayPings();
     var line = list.length
-      ? '오늘 사랑해 ' + list.length + '번 · 쪽지 ' + state.notes.length + '장이 우리 집에 있어요.'
+      ? '오늘 사랑해 ' + list.length + '번 · 쪽지 ' + state.notes.length + '장이 우리 집에 있어요'
       : '오늘은 아직 마음이 오가지 않았어요. 먼저 보내볼까요?';
     $('#loungeLine').textContent = line;
     openOverlay('loungeModal');
@@ -1038,6 +1194,7 @@
     settings.supabaseUrl = $('#supaUrl').value.trim();
     settings.supabaseKey = $('#supaKey').value.trim();
     settings.vapidKey = $('#vapidKey').value.trim();
+    formDirty = false;
     persistSettings();
     await initRemote(true);
   }
@@ -1063,20 +1220,34 @@
       if (t) switchTab(t.dataset.tab);
     });
 
-    $('#sendLoveBtn').addEventListener('click', function () { sendLove(); });
-    $('#statusMine').addEventListener('click', openStatusSheet);
+    var loveBtn = $('#sendLoveBtn');
+    loveBtn.addEventListener('click', function (ev) {
+      ripple(loveBtn, ev);
+      var bx = $('#loveIcon');
+      if (bx) {
+        bx.classList.remove('is-beating');
+        void bx.offsetWidth;
+        bx.classList.add('is-beating');
+        setTimeout(function () { bx.classList.remove('is-beating'); }, 700);
+      }
+      celebrate(loveBtn);
+      sendLove();
+    });
+
+    var statusMine = $('#statusMine');
+    if (statusMine) statusMine.addEventListener('click', openStatusSheet);
     $('#statusGrid').addEventListener('click', function (e) {
       var b = e.target.closest('[data-status]');
       if (b) chooseStatus(b.dataset.status);
     });
 
     $$('.cheer').forEach(function (b) {
-      b.addEventListener('click', function () { sendCheer(b.dataset.cheer); });
+      b.addEventListener('click', function (ev) {
+        ripple(b, ev);
+        sendCheer(b.dataset.cheer);
+      });
     });
 
-    $$('.decor').forEach(function (b) {
-      b.addEventListener('click', function () { toggleDecor(Number(b.dataset.decor)); });
-    });
     $('#decorGrid').addEventListener('click', function (e) {
       var b = e.target.closest('[data-decor-item]');
       if (b) toggleDecor(Number(b.dataset.decorItem));
@@ -1085,7 +1256,7 @@
     $('#spinBtn').addEventListener('click', spinRoulette);
     $('#spinAgainBtn').addEventListener('click', function () {
       closeOverlay('spinModal');
-      setTimeout(spinRoulette, 220);
+      setTimeout(spinRoulette, 240);
     });
     $('#rouletteAdd').addEventListener('click', addRouletteItem);
     $('#rouletteInput').addEventListener('keydown', function (e) {
@@ -1096,9 +1267,7 @@
       if (b) removeRouletteItem(Number(b.dataset.del));
     });
 
-    $$('.pin').forEach(function (p) {
-      p.addEventListener('click', function () { handlePin(p.dataset.pin); });
-    });
+    $('#loungeBtn').addEventListener('click', openLounge);
 
     $('#noteInput').addEventListener('input', updateNoteHint);
     $('#sendNoteBtn').addEventListener('click', sendNote);
@@ -1110,7 +1279,7 @@
       if (Math.random() < 0.4) {
         showCheerPopup(CHEERS[keys[Math.floor(Math.random() * keys.length)]], partnerName(), false);
       } else {
-        showLovePopup(partnerName(), '테스트 팝업이에요. 실제로는 상대가 보낸 순간 이렇게 떠요.');
+        showLovePopup(partnerName(), '테스트 팝업이에요. 실제로는 상대가 보낸 순간 이렇게 떠요');
       }
     });
 
@@ -1132,6 +1301,11 @@
     });
 
     $('#saveSupabaseBtn').addEventListener('click', saveSupabaseSettings);
+    ['#supaUrl', '#supaKey', '#vapidKey'].forEach(function (sel) {
+      var el = $(sel);
+      if (el) el.addEventListener('input', function () { formDirty = true; });
+    });
+
     document.addEventListener('click', function (e) {
       var go = e.target.closest('[data-goto]');
       if (go) switchTab(go.dataset.goto);
@@ -1157,7 +1331,7 @@
         var act = b.dataset.lounge;
         closeOverlay('loungeModal');
         if (act === 'love') sendLove();
-        else if (act === 'notes') { switchTab('notes'); setTimeout(function () { $('#noteInput').focus(); }, 260); }
+        else if (act === 'notes') { switchTab('notes'); setTimeout(function () { $('#noteInput').focus(); }, 300); }
         else if (act === 'anniv') switchTab('anniv');
         else if (act === 'share') shareApp();
       });
@@ -1170,26 +1344,29 @@
       }
     });
 
+    window.addEventListener('resize', movePill);
     setInterval(function () { renderHome(); }, 30000);
   }
 
   async function boot() {
     bind();
-    renderAll();
     setMode('test');
+    await loadLocal();
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=10').catch(function (e) { console.warn('SW 등록 실패', e); });
+      navigator.serviceWorker.register('sw.js?v=12').catch(function (e) { console.warn('SW 등록 실패', e); });
+    }
+
+    ensureIcons();
+    movePill();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(movePill).catch(function () { /* noop */ });
     }
 
     if (!settings.me) openWho();
 
-    // 먼저 이 폰의 기록으로 바로 그려 두고, LIVE 연결은 뒤에서 시도한다.
-    await loadLocal();
     state.lastLoad = Date.now();
-    if (settings.supabaseUrl && settings.supabaseKey) {
-      initRemote(false);
-    }
+    if (settings.supabaseUrl && settings.supabaseKey) initRemote(false);
   }
 
   boot();

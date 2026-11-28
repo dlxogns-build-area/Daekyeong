@@ -478,7 +478,7 @@
   }
 
   function showLovePopup(sender, message) {
-    $('#popupTitle').textContent = sender + '님이 사랑해 ❤️를 보냈어요!';
+    $('#popupTitle').textContent = sender + '님이 사랑해를 보냈어요 💗';
     $('#popupBody').textContent = message && message !== '사랑해 ❤️'
       ? message
       : '우리 집에 마음이 도착했어요.';

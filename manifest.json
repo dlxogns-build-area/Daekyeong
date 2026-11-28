@@ -1,0 +1,35 @@
+{
+  "name": "T & D House — 우리 둘만의 공간",
+  "short_name": "T&D House",
+  "description": "태훈과 대경, 우리 둘만의 작은 집. 사랑해를 보내고 쪽지를 남겨요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "theme_color": "#F3F5F8",
+  "background_color": "#F3F5F8",
+  "categories": ["lifestyle", "social"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

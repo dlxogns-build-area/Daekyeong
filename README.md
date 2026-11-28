@@ -4,8 +4,14 @@
 사랑해 버튼 하나로 상대 폰에 하트 팝업이 뜨고, 쪽지를 남기고, 기념일을 세는 PWA(웹앱)입니다.
 아이폰·안드로이드 모두 **홈 화면에 추가하면 앱처럼** 실행됩니다.
 
+따뜻한 크림 배경 · 로즈 코랄 포인트 · 모찌 토끼 커플 룸 일러스트, 하단 탭 바를 가진 모바일 앱 형태입니다.
+
 - 배포 주소: **https://dlxogns-build-area.github.io/Daekyeong/**
 - 저장소: https://github.com/dlxogns-build-area/Daekyeong
+- 390px 미리보기(개발용): https://dlxogns-build-area.github.io/Daekyeong/dev/mobile-preview.html
+
+![우리집](docs/home.png)
+![사랑해 팝업](docs/popup.png)
 
 ---
 
@@ -96,13 +102,13 @@ supabase functions deploy send-push
 
 ```
 index.html                     앱 화면 (우리집 · 쪽지 · 기념일 · 설정)
-styles.css                     레퍼런스 디자인 (쿨그레이 배경 · 흰 카드 · 네이비 필 · 민트 포인트)
+styles.css                     크림·로즈 커플 무드 (하단 탭 · 글래스 핀 · 하트 CTA)
 app.js                         화면 로직 · TEST/LIVE 전환 · Realtime · 팝업 · 푸시 구독
 config.js                      기본값 (Supabase URL/키, 시작일, 생일) — 비워 두면 TEST 모드
 manifest.json                  PWA 설정 (standalone, 테마 #F3F5F8)
 sw.js                          Service Worker (오프라인 캐시 + push 알림)
 assets/couple-room.webp|jpg    커플 룸 아이소메트릭 일러스트 (모찌 토끼 커플)
-assets/icon-*.png              앱 아이콘 (T&D. 네이비)
+assets/icon-*.png              앱 아이콘 (로즈 그라데이션 T♥D)
 supabase/schema.sql            테이블 · RLS · Realtime SQL
 supabase/functions/send-push   Web Push 발송 Edge Function (Deno + web-push)
 tools/make_icons.py            아이콘 생성 스크립트 (다시 만들 때)

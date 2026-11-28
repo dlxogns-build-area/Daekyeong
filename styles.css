@@ -496,7 +496,7 @@ textarea{resize:none;line-height:1.55}
 .add-row{display:flex;gap:7px;margin-top:11px}
 .add-row input{margin-top:0;flex:1;font-size:12.5px;padding:11px 12px;border-radius:13px}
 .btn-soft.sm{width:auto;margin-top:0;padding:11px 16px;font-size:12.5px}
-.spin-result{font-size:21px;font-weight:800;color:var(--rose-deep);margin-bottom:20px}
+.popup .spin-result{font-size:22px;font-weight:800;color:var(--rose-deep);margin-bottom:20px;letter-spacing:-.02em}
 
 /* ---------- 상태 시트 ---------- */
 .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}

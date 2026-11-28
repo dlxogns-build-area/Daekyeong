@@ -831,10 +831,10 @@
   function showCheerPopup(c, sender, sent) {
     $('#cheerEmoji').textContent = c.emoji;
     $('#cheerTitle').textContent = sent
-      ? c.emoji + ' ' + c.label + ' 응원을 보냈어요'
+      ? c.emoji + ' ' + c.label
       : sender + '님이 ' + c.emoji + ' ' + c.label;
     $('#cheerBody').textContent = sent
-      ? sender + '님이 힘낼 수 있게 마음을 전했어요. ' + c.msg
+      ? sender + '님에게 응원을 보냈어요. ' + c.msg
       : c.msg;
     openOverlay('cheerModal');
     burstHearts($('#cheerHearts'), 18, 0.95, [c.emoji, '💗', '✨']);
@@ -1179,7 +1179,7 @@
     setMode('test');
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=8').catch(function (e) { console.warn('SW 등록 실패', e); });
+      navigator.serviceWorker.register('sw.js?v=9').catch(function (e) { console.warn('SW 등록 실패', e); });
     }
 
     if (!settings.me) openWho();

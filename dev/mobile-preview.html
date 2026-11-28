@@ -19,6 +19,13 @@
     <div class="phone"><div class="screen"><iframe id="appFrame" src="../index.html" title="T&D House 390px"></iframe></div></div>
     <div class="cap">iPhone 390 × 844 · 하단 탭 · 사랑해 CTA</div>
   </div>
-<script>document.getElementById("appFrame").src = "../index.html?t=" + Date.now();</script>
+<script>
+  var frame = document.getElementById('appFrame');
+  frame.src = '../index.html?t=' + Date.now();
+  var y = Number(new URLSearchParams(location.search).get('scroll') || 0);
+  frame.addEventListener('load', function () {
+    if (y) setTimeout(function () { try { frame.contentWindow.scrollTo(0, y); } catch (e) {} }, 250);
+  });
+</script>
 </body>
 </html>

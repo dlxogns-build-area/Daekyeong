@@ -752,12 +752,12 @@
 
     if (!settings.me) openWho();
 
-    if (settings.supabaseUrl && settings.supabaseKey) {
-      await initRemote(false);
-    } else {
-      await loadLocal();
-    }
+    // 먼저 이 폰의 기록으로 바로 그려 두고, LIVE 연결은 뒤에서 시도한다.
+    await loadLocal();
     state.lastLoad = Date.now();
+    if (settings.supabaseUrl && settings.supabaseKey) {
+      initRemote(false);
+    }
   }
 
   boot();
